@@ -10,6 +10,7 @@ import '../../../core/photos/photo_change.dart';
 import '../../../core/photos/photo_storage.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/photo_field.dart';
+import '../../../core/widgets/readable_width.dart';
 import '../application/items_providers.dart';
 import '../domain/item_draft.dart';
 import '../domain/item_symbol.dart';
@@ -102,46 +103,48 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
             const SizedBox(width: AppSpacing.sm),
           ],
         ),
-        body: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
-              TextFormField(
-                controller: _name,
-                autofocus: widget.item == null,
-                textCapitalization: TextCapitalization.sentences,
-                maxLength: FieldLimits.shortText,
-                decoration: InputDecoration(
-                  labelText: l10n.itemNameLabel,
-                  hintText: l10n.itemNameHint,
-                  counterText: '',
+        body: ReadableWidth(
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              children: [
+                TextFormField(
+                  controller: _name,
+                  autofocus: widget.item == null,
+                  textCapitalization: TextCapitalization.sentences,
+                  maxLength: FieldLimits.shortText,
+                  decoration: InputDecoration(
+                    labelText: l10n.itemNameLabel,
+                    hintText: l10n.itemNameHint,
+                    counterText: '',
+                  ),
+                  validator: (value) => (value ?? '').trim().isEmpty ? l10n.itemNameRequired : null,
                 ),
-                validator: (value) => (value ?? '').trim().isEmpty ? l10n.itemNameRequired : null,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              PlaceField(controller: _place),
-              const SizedBox(height: AppSpacing.md),
-              TextFormField(
-                controller: _note,
-                minLines: 2,
-                maxLines: 5,
-                textCapitalization: TextCapitalization.sentences,
-                maxLength: FieldLimits.longText,
-                decoration: InputDecoration(labelText: l10n.itemNoteLabel, counterText: ''),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              ItemSymbolField(symbol: _symbol, onChanged: (symbol) => setState(() => _symbol = symbol)),
-              const SizedBox(height: AppSpacing.lg),
-              PhotoField(
-                storedPath: widget.item?.photoPath,
-                change: _photo,
-                onChanged: (change) => setState(() => _photo = change),
-                placeholderIcon: iconForSymbol(_symbol),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.actionSave)),
-            ],
+                const SizedBox(height: AppSpacing.md),
+                PlaceField(controller: _place),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: _note,
+                  minLines: 2,
+                  maxLines: 5,
+                  textCapitalization: TextCapitalization.sentences,
+                  maxLength: FieldLimits.longText,
+                  decoration: InputDecoration(labelText: l10n.itemNoteLabel, counterText: ''),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                ItemSymbolField(symbol: _symbol, onChanged: (symbol) => setState(() => _symbol = symbol)),
+                const SizedBox(height: AppSpacing.lg),
+                PhotoField(
+                  storedPath: widget.item?.photoPath,
+                  change: _photo,
+                  onChanged: (change) => setState(() => _photo = change),
+                  placeholderIcon: iconForSymbol(_symbol),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.actionSave)),
+              ],
+            ),
           ),
         ),
       ),

@@ -10,6 +10,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/time/dates.dart';
 import '../../../core/widgets/confirm_delete_dialog.dart';
+import '../../../core/widgets/readable_width.dart';
 import '../../items/ui/item_detail_screen.dart';
 import '../application/loan_reminder.dart';
 import '../application/loans_providers.dart';
@@ -17,9 +18,10 @@ import '../domain/loan_status.dart';
 import 'loan_form_screen.dart';
 
 class LoanDetailScreen extends ConsumerWidget {
-  const LoanDetailScreen({super.key, required this.loanId});
+  const LoanDetailScreen({super.key, required this.loanId, this.onClosed});
 
   final int loanId;
+  final VoidCallback? onClosed;
 
   static Route<void> route(int loanId) => MaterialPageRoute(builder: (_) => LoanDetailScreen(loanId: loanId));
 
@@ -30,7 +32,13 @@ class LoanDetailScreen extends ConsumerWidget {
     if (!await confirmDelete(context, loan.itemName)) return;
     try {
       await ref.read(loansRepositoryProvider).delete(loan.id);
-      if (context.mounted) navigator.pop();
+      if (!context.mounted) return;
+      final closed = onClosed;
+      if (closed != null) {
+        closed();
+      } else {
+        navigator.pop();
+      }
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.deleteFailed)));
     }
@@ -120,52 +128,54 @@ class _LoanDetails extends ConsumerWidget {
           IconButton(tooltip: l10n.actionDelete, icon: const Icon(Icons.delete_outline), onPressed: onDelete),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        children: [
-          field(lentOut ? l10n.loanPersonLabel : l10n.loanOwnerLabel, loan.person),
-          field(l10n.loanLentAtLabel, formatDay(loan.lentAt, locale)),
-          if (loan.dueAt != null)
-            field(
-              l10n.loanDueLabel,
-              overdue
-                  ? '${formatDay(loan.dueAt!, locale)}${l10n.listSeparator}${l10n.loanOverdue}'
-                  : formatDay(loan.dueAt!, locale),
-              style: overdue ? styles.highlightedSubtitle : null,
-            ),
-          if (returnedAt != null)
-            field(
-              l10n.loanStatusLabel,
-              l10n.loanReturnedOn(formatDay(returnedAt, locale)),
-              style: styles.positiveLabel,
-            ),
-          if (loan.note.isNotEmpty) field(l10n.itemNote, loan.note),
-          if (itemId != null)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: () => Navigator.of(context).push(ItemDetailScreen.route(itemId)),
-                icon: const Icon(Icons.inventory_2_outlined),
-                label: Text(l10n.loanOpenItem),
+      body: ReadableWidth(
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          children: [
+            field(lentOut ? l10n.loanPersonLabel : l10n.loanOwnerLabel, loan.person),
+            field(l10n.loanLentAtLabel, formatDay(loan.lentAt, locale)),
+            if (loan.dueAt != null)
+              field(
+                l10n.loanDueLabel,
+                overdue
+                    ? '${formatDay(loan.dueAt!, locale)}${l10n.listSeparator}${l10n.loanOverdue}'
+                    : formatDay(loan.dueAt!, locale),
+                style: overdue ? styles.highlightedSubtitle : null,
               ),
-            ),
-          const SizedBox(height: AppSpacing.lg),
-          if (loan.isActive) ...[
-            FilledButton.icon(
-              onPressed: onReturn,
-              icon: const Icon(Icons.assignment_return_outlined),
-              label: Text(lentOut ? l10n.actionMarkReturned : l10n.actionMarkGivenBack),
-            ),
-            if (lentOut) ...[
-              const SizedBox(height: AppSpacing.sm),
-              OutlinedButton.icon(
-                onPressed: onRemind,
-                icon: const Icon(Icons.share_outlined),
-                label: Text(l10n.actionRemind),
+            if (returnedAt != null)
+              field(
+                l10n.loanStatusLabel,
+                l10n.loanReturnedOn(formatDay(returnedAt, locale)),
+                style: styles.positiveLabel,
               ),
+            if (loan.note.isNotEmpty) field(l10n.itemNote, loan.note),
+            if (itemId != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => Navigator.of(context).push(ItemDetailScreen.route(itemId)),
+                  icon: const Icon(Icons.inventory_2_outlined),
+                  label: Text(l10n.loanOpenItem),
+                ),
+              ),
+            const SizedBox(height: AppSpacing.lg),
+            if (loan.isActive) ...[
+              FilledButton.icon(
+                onPressed: onReturn,
+                icon: const Icon(Icons.assignment_return_outlined),
+                label: Text(lentOut ? l10n.actionMarkReturned : l10n.actionMarkGivenBack),
+              ),
+              if (lentOut) ...[
+                const SizedBox(height: AppSpacing.sm),
+                OutlinedButton.icon(
+                  onPressed: onRemind,
+                  icon: const Icon(Icons.share_outlined),
+                  label: Text(l10n.actionRemind),
+                ),
+              ],
             ],
           ],
-        ],
+        ),
       ),
     );
   }

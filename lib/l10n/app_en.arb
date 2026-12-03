@@ -12,6 +12,8 @@
   "itemsFilterLabel": "Filter by place",
   "itemsFilterAll": "All places",
   "loanEdit": "Edit loan",
+  "itemsSelectHint": "Choose an item to see its details.",
+  "loansSelectHint": "Choose a loan to see its details.",
   "actionEdit": "Edit",
   "actionRetry": "Retry",
   "actionMore": "More actions",

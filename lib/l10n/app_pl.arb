@@ -12,6 +12,8 @@
   "itemsFilterLabel": "Filtruj według miejsca",
   "itemsFilterAll": "Wszystkie miejsca",
   "loanEdit": "Edytuj pożyczkę",
+  "itemsSelectHint": "Wybierz rzecz, aby zobaczyć szczegóły.",
+  "loansSelectHint": "Wybierz pożyczkę, aby zobaczyć szczegóły.",
   "actionEdit": "Edytuj",
   "actionRetry": "Ponów",
   "actionMore": "Więcej akcji",

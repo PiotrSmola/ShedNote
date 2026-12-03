@@ -12,6 +12,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/time/dates.dart';
 import '../../../core/widgets/date_field.dart';
+import '../../../core/widgets/readable_width.dart';
 import '../../../core/widgets/suggestion_field.dart';
 import '../../items/ui/item_form_screen.dart';
 import '../application/loans_providers.dart';
@@ -177,75 +178,77 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
             const SizedBox(width: AppSpacing.sm),
           ],
         ),
-        body: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
-              if (_lendingOwnItem && _editing)
-                InputDecorator(
-                  decoration: InputDecoration(labelText: l10n.loanItemLabel),
-                  child: Text(widget.loan!.itemName, style: Theme.of(context).textTheme.bodyLarge),
-                )
-              else if (_lendingOwnItem)
-                _ItemPicker(
-                  selectedId: _itemId,
-                  onChanged: (id) => setState(() => _itemId = id),
-                  onCreate: _createItem,
-                )
-              else
-                TextFormField(
-                  controller: _itemName,
-                  autofocus: !_editing,
-                  maxLength: FieldLimits.shortText,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    labelText: l10n.loanBorrowedItemLabel,
-                    hintText: l10n.loanBorrowedItemHint,
-                    counterText: '',
+        body: ReadableWidth(
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              children: [
+                if (_lendingOwnItem && _editing)
+                  InputDecorator(
+                    decoration: InputDecoration(labelText: l10n.loanItemLabel),
+                    child: Text(widget.loan!.itemName, style: Theme.of(context).textTheme.bodyLarge),
+                  )
+                else if (_lendingOwnItem)
+                  _ItemPicker(
+                    selectedId: _itemId,
+                    onChanged: (id) => setState(() => _itemId = id),
+                    onCreate: _createItem,
+                  )
+                else
+                  TextFormField(
+                    controller: _itemName,
+                    autofocus: !_editing,
+                    maxLength: FieldLimits.shortText,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      labelText: l10n.loanBorrowedItemLabel,
+                      hintText: l10n.loanBorrowedItemHint,
+                      counterText: '',
+                    ),
+                    validator: (value) => required(value, l10n.itemNameRequired),
                   ),
-                  validator: (value) => required(value, l10n.itemNameRequired),
+                const SizedBox(height: AppSpacing.md),
+                SuggestionField(
+                  controller: _person,
+                  suggestions: people,
+                  label: _lendingOwnItem ? l10n.loanPersonLabel : l10n.loanOwnerLabel,
+                  validator: (value) => required(value, l10n.loanPersonRequired),
                 ),
-              const SizedBox(height: AppSpacing.md),
-              SuggestionField(
-                controller: _person,
-                suggestions: people,
-                label: _lendingOwnItem ? l10n.loanPersonLabel : l10n.loanOwnerLabel,
-                validator: (value) => required(value, l10n.loanPersonRequired),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              DateField(
-                label: l10n.loanLentAtLabel,
-                value: _lentAt,
-                firstDate: firstDate,
-                lastDate: _lastLentDate,
-                onChanged: (value) => setState(() {
-                  _lentAt = value ?? _lentAt;
-                  final due = _dueAt;
-                  if (due != null && due.isBefore(_lentAt)) _dueAt = null;
-                }),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              DateField(
-                label: l10n.loanDueLabel,
-                value: _dueAt,
-                emptyText: l10n.loanNoDue,
-                firstDate: _lentAt,
-                lastDate: lastDueDate,
-                onChanged: (value) => setState(() => _dueAt = value),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TextFormField(
-                controller: _note,
-                minLines: 2,
-                maxLines: 4,
-                maxLength: FieldLimits.longText,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(labelText: l10n.itemNoteLabel, counterText: ''),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.actionSave)),
-            ],
+                const SizedBox(height: AppSpacing.md),
+                DateField(
+                  label: l10n.loanLentAtLabel,
+                  value: _lentAt,
+                  firstDate: firstDate,
+                  lastDate: _lastLentDate,
+                  onChanged: (value) => setState(() {
+                    _lentAt = value ?? _lentAt;
+                    final due = _dueAt;
+                    if (due != null && due.isBefore(_lentAt)) _dueAt = null;
+                  }),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DateField(
+                  label: l10n.loanDueLabel,
+                  value: _dueAt,
+                  emptyText: l10n.loanNoDue,
+                  firstDate: _lentAt,
+                  lastDate: lastDueDate,
+                  onChanged: (value) => setState(() => _dueAt = value),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: _note,
+                  minLines: 2,
+                  maxLines: 4,
+                  maxLength: FieldLimits.longText,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(labelText: l10n.itemNoteLabel, counterText: ''),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.actionSave)),
+              ],
+            ),
           ),
         ),
       ),

@@ -91,7 +91,7 @@ is numbered markers on a real switchboard photo.
 | Lists | 16 dp margins, 48 dp thumbnails, name on line one, place/person on line two, neutral icon when no photo. |
 | Actions | One labelled primary action per screen. Edit/delete in the details menu. Delete asks for confirmation naming the entry. |
 | Accessibility | Touch targets ≥ 48 dp, system text scaling up to 200% without clipping (rows wrap instead of truncating), semantics labels for icons and markers, status always has a text label, every marker has a list counterpart, contrast ≥ 4.5:1 in both themes. |
-| Orientation and large screens | Portrait and landscape. Material window size classes: compact < 600 dp (bottom bar), medium 600–840 dp (`NavigationRail`), expanded ≥ 840 dp (rail with labels, list and details side by side for items, loans, switchboards and upkeep; Start in two columns). Foldables and dual-screen devices (Galaxy Z Fold, Surface Duo): a vertical hinge or fold from `MediaQuery.displayFeatures` splits the two panes exactly at the hinge, so no content sits on it. Layouts depend only on the window size and aspect ratio in dp, not on the device model, so small phones, large phones, landscape, unfolded foldables and tablets each get the fitting layout (the app itself is Android-only). |
+| Orientation and large screens | Portrait and landscape. Window sizes: compact < 600 dp (bottom bar), from 600 dp a `NavigationRail` (labels beside the icons from 1200 dp); when the content area is at least 720 dp wide, items, loans and upkeep show the list and the selected entry side by side, and Start uses two columns from 840 dp. Switchboards keep the full width for the photo. Forms, details, settings and search are capped at a readable 720 dp width and keep clear of display cutouts and the gesture area. Foldables and dual-screen devices (Galaxy Z Fold, Surface Duo): a vertical hinge or fold from `MediaQuery.displayFeatures` splits the two panes exactly at the hinge, so no content sits on it. Layouts depend only on the window size and aspect ratio in dp, not on the device model, so small phones, large phones, landscape, unfolded foldables and tablets each get the fitting layout (the app itself is Android-only). |
 | Screen edges | Edge-to-edge: content respects system insets (status bar, gesture/nav bar, display cutouts) through `Scaffold`/`SafeArea`; nothing interactive sits closer than 16 dp to a side edge, so rounded screen corners never cut content. |
 | App icon | Outline of an open notebook with a brick bookmark. |
 
@@ -211,9 +211,10 @@ Kept up to date while working, so the remaining work is always written down.
     out of 50 per app start)
   - [x] photo crop/rotate after picking and for an existing photo
   - [x] place filter chips on Items; edit a loan
-  - [ ] adaptive layout: NavigationRail at ≥ 600 dp, list-detail panes at ≥ 840 dp split at the hinge on
-    foldables, two-column Start, forms usable in landscape (max content width)
-  - [ ] screenshots: light, dark, festive, 200% text, landscape, tablet/unfolded with hinge; insets/cutout check
+  - [x] adaptive layout: NavigationRail at ≥ 600 dp (labels beside icons at ≥ 1200 dp), list-detail panes for
+    Items and Loans when the content is ≥ 720 dp wide, split at the hinge on foldables, two-column Start,
+    forms, details, settings and search capped at a readable 720 dp width
+  - [x] screenshots: light, dark, festive, 200% text, landscape, tablet/unfolded with hinge; insets/cutout check
 - [ ] Stage 5 upkeep: schema v3, Upkeep tab, templates, mark done + history, notifications 7 days and
   1 day before (also for loan due dates), settings switch, permission flow
 - [ ] Stage 6 paper: loan slip PNG with QR; switchboard A4 PDF/PNG with print; inventory PDF

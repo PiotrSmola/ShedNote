@@ -11,10 +11,11 @@ import '../../domain/item_symbol.dart';
 import 'item_symbols.dart';
 
 class ItemTile extends StatelessWidget {
-  const ItemTile({super.key, required this.overview, required this.onTap});
+  const ItemTile({super.key, required this.overview, required this.onTap, this.selected = false});
 
   final ItemOverview overview;
   final VoidCallback onTap;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +23,7 @@ class ItemTile extends StatelessWidget {
     final loan = overview.activeLoan;
     return ListTile(
       onTap: onTap,
+      selected: selected,
       leading: StoredPhoto(
         relativePath: overview.item.photoPath,
         placeholderIcon: iconForSymbol(ItemSymbol.fromKey(overview.item.icon)),

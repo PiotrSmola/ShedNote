@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/confirm_delete_dialog.dart';
+import '../../../core/widgets/readable_width.dart';
 import '../../../core/widgets/stored_photo.dart';
 import '../application/item_detail_sections.dart';
 import '../application/items_providers.dart';
@@ -20,9 +21,10 @@ import 'widgets/item_symbols.dart';
 enum _ItemAction { edit, delete }
 
 class ItemDetailScreen extends ConsumerWidget {
-  const ItemDetailScreen({super.key, required this.itemId});
+  const ItemDetailScreen({super.key, required this.itemId, this.onClosed});
 
   final int itemId;
+  final VoidCallback? onClosed;
 
   static Route<void> route(int itemId) => MaterialPageRoute(builder: (_) => ItemDetailScreen(itemId: itemId));
 
@@ -46,7 +48,13 @@ class ItemDetailScreen extends ConsumerWidget {
         if (!await confirmDelete(context, overview.item.name)) return;
         try {
           await ref.read(itemEditorProvider).delete(itemId);
-          if (context.mounted) navigator.pop();
+          if (!context.mounted) return;
+          final closed = onClosed;
+          if (closed != null) {
+            closed();
+          } else {
+            navigator.pop();
+          }
         } on ItemHasActiveLoanException {
           messenger.showSnackBar(SnackBar(content: Text(l10n.itemDeleteBlocked)));
         } catch (_) {
@@ -88,30 +96,32 @@ class ItemDetailScreen extends ConsumerWidget {
               ),
             ],
           ),
-          body: ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
-              if (item.photoPath != null) ...[
-                StoredPhoto(
-                  relativePath: item.photoPath,
-                  placeholderIcon: iconForSymbol(ItemSymbol.fromKey(item.icon)),
-                  height: AppSpacing.detailPhotoHeight,
-                  semanticLabel: l10n.photoOf(item.name),
+          body: ReadableWidth(
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              children: [
+                if (item.photoPath != null) ...[
+                  StoredPhoto(
+                    relativePath: item.photoPath,
+                    placeholderIcon: iconForSymbol(ItemSymbol.fromKey(item.icon)),
+                    height: AppSpacing.detailPhotoHeight,
+                    semanticLabel: l10n.photoOf(item.name),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ItemStatusChip(overview: overview),
                 ),
                 const SizedBox(height: AppSpacing.md),
+                _Section(label: l10n.itemHomePlace, value: item.homePlace),
+                if (item.note.isNotEmpty) _Section(label: l10n.itemNote, value: item.note),
+                for (final section in ref.watch(itemDetailSectionsProvider)) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  section(context, overview),
+                ],
               ],
-              Align(
-                alignment: Alignment.centerLeft,
-                child: ItemStatusChip(overview: overview),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              _Section(label: l10n.itemHomePlace, value: item.homePlace),
-              if (item.note.isNotEmpty) _Section(label: l10n.itemNote, value: item.note),
-              for (final section in ref.watch(itemDetailSectionsProvider)) ...[
-                const SizedBox(height: AppSpacing.sm),
-                section(context, overview),
-              ],
-            ],
+            ),
           ),
         );
       },

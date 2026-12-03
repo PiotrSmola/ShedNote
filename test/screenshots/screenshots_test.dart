@@ -155,8 +155,10 @@ Future<void> _pumpPhone(
   TestHarness harness, {
   double textScale = 1,
   Size physicalSize = const Size(1080, 2340),
+  List<ui.DisplayFeature> features = const [],
 }) async {
   tester.view.physicalSize = physicalSize;
+  tester.view.displayFeatures = features;
   tester.view.devicePixelRatio = 2.75;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   debugDisableShadows = false;
@@ -293,5 +295,43 @@ void main() {
     await openTab(tester, 'Circuits');
     await tester.tap(find.text('House – ground floor'));
     await _shot(tester, 'en_31_board_tablet');
+  });
+
+  testWidgets('tablet list and details', skip: !_enabled, (tester) async {
+    final harness = await _seeded('english');
+    await _pumpPhone(tester, harness, physicalSize: const Size(2560, 1600));
+    await openTab(tester, 'Items');
+    await tester.tap(find.text('Jigsaw'));
+    await _shot(tester, 'en_32_items_tablet');
+  });
+
+  testWidgets('unfolded foldable with a hinge', skip: !_enabled, (tester) async {
+    final harness = await _seeded('polish');
+    const size = Size(2208, 1840);
+    const ratio = 2.75;
+    await _pumpPhone(
+      tester,
+      harness,
+      physicalSize: size,
+      features: [
+        ui.DisplayFeature(
+          bounds: Rect.fromLTWH(size.width / ratio / 2, 0, 0, size.height / ratio),
+          type: ui.DisplayFeatureType.fold,
+          state: ui.DisplayFeatureState.postureHalfOpened,
+        ),
+      ],
+    );
+    await openTab(tester, 'Rzeczy');
+    await tester.tap(find.text('Wyrzynarka'));
+    await _shot(tester, 'pl_51_items_fold');
+  });
+
+  testWidgets('phone in landscape', skip: !_enabled, (tester) async {
+    final harness = await _seeded('polish');
+    await _pumpPhone(tester, harness, physicalSize: const Size(2340, 1080));
+    await _shot(tester, 'pl_50_start_landscape');
+    await openTab(tester, 'Rzeczy');
+    await tester.tap(find.text('Dodaj rzecz'));
+    await _shot(tester, 'pl_52_item_form_landscape');
   });
 }

@@ -171,6 +171,8 @@ ThemeData buildAppTheme([AppPalette palette = AppPalette.light]) {
       titleTextStyle: textTheme.titleMedium?.copyWith(color: c.ink),
       subtitleTextStyle: textTheme.bodyMedium,
       iconColor: c.inkMuted,
+      selectedColor: c.ink,
+      selectedTileColor: c.accentSoft,
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: c.accent,

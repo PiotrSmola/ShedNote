@@ -11,11 +11,18 @@ import '../../../../core/time/dates.dart';
 import '../../domain/loan_status.dart';
 
 class LoanTile extends ConsumerWidget {
-  const LoanTile({super.key, required this.loan, required this.onTap, this.showItemName = true});
+  const LoanTile({
+    super.key,
+    required this.loan,
+    required this.onTap,
+    this.showItemName = true,
+    this.selected = false,
+  });
 
   final Loan loan;
   final VoidCallback onTap;
   final bool showItemName;
+  final bool selected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -46,6 +53,7 @@ class LoanTile extends ConsumerWidget {
 
     return ListTile(
       onTap: onTap,
+      selected: selected,
       leading: Icon(loan.direction == LoanDirection.lentOut ? Icons.call_made : Icons.call_received),
       title: Text(showItemName ? loan.itemName : who),
       subtitle: Text.rich(

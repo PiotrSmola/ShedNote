@@ -8,6 +8,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/field_limits.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/readable_width.dart';
 import '../../../core/widgets/suggestion_field.dart';
 import '../application/circuits_providers.dart';
 import '../domain/circuit_drafts.dart';
@@ -109,57 +110,59 @@ class _CircuitFormScreenState extends ConsumerState<CircuitFormScreen> {
             const SizedBox(width: AppSpacing.sm),
           ],
         ),
-        body: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
-              TextFormField(
-                controller: _number,
-                keyboardType: TextInputType.number,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(3),
-                ],
-                decoration: InputDecoration(labelText: l10n.circuitNumberLabel),
-                validator: (_) => _parsedNumber == null ? l10n.circuitNumberInvalid : null,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TextFormField(
-                controller: _name,
-                autofocus: widget.circuit == null,
-                textCapitalization: TextCapitalization.sentences,
-                maxLength: FieldLimits.shortText,
-                decoration: InputDecoration(
-                  labelText: l10n.circuitNameLabel,
-                  hintText: l10n.circuitNameHint,
-                  counterText: '',
+        body: ReadableWidth(
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              children: [
+                TextFormField(
+                  controller: _number,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(3),
+                  ],
+                  decoration: InputDecoration(labelText: l10n.circuitNumberLabel),
+                  validator: (_) => _parsedNumber == null ? l10n.circuitNumberInvalid : null,
                 ),
-                validator: (value) => (value ?? '').trim().isEmpty ? l10n.circuitNameRequired : null,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              SuggestionField(
-                controller: _area,
-                suggestions: ref.watch(circuitAreasProvider).value ?? const [],
-                label: l10n.circuitAreaLabel,
-                hint: l10n.circuitAreaHint,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TextFormField(
-                controller: _feeds,
-                minLines: 2,
-                maxLines: 5,
-                textCapitalization: TextCapitalization.sentences,
-                maxLength: FieldLimits.longText,
-                decoration: InputDecoration(
-                  labelText: l10n.circuitFeedsLabel,
-                  hintText: l10n.circuitFeedsHint,
-                  counterText: '',
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: _name,
+                  autofocus: widget.circuit == null,
+                  textCapitalization: TextCapitalization.sentences,
+                  maxLength: FieldLimits.shortText,
+                  decoration: InputDecoration(
+                    labelText: l10n.circuitNameLabel,
+                    hintText: l10n.circuitNameHint,
+                    counterText: '',
+                  ),
+                  validator: (value) => (value ?? '').trim().isEmpty ? l10n.circuitNameRequired : null,
                 ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.actionSave)),
-            ],
+                const SizedBox(height: AppSpacing.md),
+                SuggestionField(
+                  controller: _area,
+                  suggestions: ref.watch(circuitAreasProvider).value ?? const [],
+                  label: l10n.circuitAreaLabel,
+                  hint: l10n.circuitAreaHint,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: _feeds,
+                  minLines: 2,
+                  maxLines: 5,
+                  textCapitalization: TextCapitalization.sentences,
+                  maxLength: FieldLimits.longText,
+                  decoration: InputDecoration(
+                    labelText: l10n.circuitFeedsLabel,
+                    hintText: l10n.circuitFeedsHint,
+                    counterText: '',
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.actionSave)),
+              ],
+            ),
           ),
         ),
       ),

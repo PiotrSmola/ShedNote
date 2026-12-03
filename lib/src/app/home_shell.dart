@@ -1,6 +1,7 @@
 // Main screen with the Start, Items, Loans and Circuits tabs, each keeping its own state, plus the shared
 // app bar with search and settings. Navigation adapts to the window: a bottom bar on compact widths, a side
-// rail from 600 dp and a rail with labels from 840 dp.
+// rail from 600 dp and a rail with labels from 1200 dp. Content stays clear of display cutouts and the
+// system gesture area on every side.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -16,7 +17,7 @@ class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
   static const double railWidth = 600;
-  static const double extendedRailWidth = 840;
+  static const double extendedRailWidth = 1200;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -81,7 +82,7 @@ class _HomeShellState extends State<HomeShell> {
         if (width < HomeShell.railWidth) {
           return Scaffold(
             appBar: appBar,
-            body: body,
+            body: SafeArea(top: false, bottom: false, child: body),
             bottomNavigationBar: NavigationBar(
               selectedIndex: _index,
               onDestinationSelected: (index) => setState(() => _index = index),
@@ -120,7 +121,7 @@ class _HomeShellState extends State<HomeShell> {
                 ),
               ),
               const VerticalDivider(width: 1),
-              Expanded(child: body),
+              Expanded(child: SafeArea(top: false, left: false, child: body)),
             ],
           ),
         );

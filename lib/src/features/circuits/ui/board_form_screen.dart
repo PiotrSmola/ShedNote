@@ -10,6 +10,7 @@ import '../../../core/photos/photo_change.dart';
 import '../../../core/photos/photo_storage.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/photo_field.dart';
+import '../../../core/widgets/readable_width.dart';
 import '../application/circuits_providers.dart';
 import '../domain/circuit_drafts.dart';
 
@@ -87,44 +88,46 @@ class _BoardFormScreenState extends ConsumerState<BoardFormScreen> {
             const SizedBox(width: AppSpacing.sm),
           ],
         ),
-        body: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
-              TextFormField(
-                controller: _name,
-                autofocus: widget.board == null,
-                textCapitalization: TextCapitalization.sentences,
-                maxLength: FieldLimits.shortText,
-                decoration: InputDecoration(
-                  labelText: l10n.boardNameLabel,
-                  hintText: l10n.boardNameHint,
-                  counterText: '',
+        body: ReadableWidth(
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              children: [
+                TextFormField(
+                  controller: _name,
+                  autofocus: widget.board == null,
+                  textCapitalization: TextCapitalization.sentences,
+                  maxLength: FieldLimits.shortText,
+                  decoration: InputDecoration(
+                    labelText: l10n.boardNameLabel,
+                    hintText: l10n.boardNameHint,
+                    counterText: '',
+                  ),
+                  validator: (value) => (value ?? '').trim().isEmpty ? l10n.boardNameRequired : null,
                 ),
-                validator: (value) => (value ?? '').trim().isEmpty ? l10n.boardNameRequired : null,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              PhotoField(
-                storedPath: widget.board?.photoPath,
-                change: _photo,
-                onChanged: (change) => setState(() => _photo = change),
-                placeholderIcon: Icons.electrical_services_outlined,
-              ),
-              if (replacesPhoto) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.info_outline, color: theme.colorScheme.primary),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(child: Text(l10n.boardPhotoResetsMarkers, style: theme.textTheme.bodyMedium)),
-                  ],
+                const SizedBox(height: AppSpacing.lg),
+                PhotoField(
+                  storedPath: widget.board?.photoPath,
+                  change: _photo,
+                  onChanged: (change) => setState(() => _photo = change),
+                  placeholderIcon: Icons.electrical_services_outlined,
                 ),
+                if (replacesPhoto) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.info_outline, color: theme.colorScheme.primary),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(child: Text(l10n.boardPhotoResetsMarkers, style: theme.textTheme.bodyMedium)),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.lg),
+                FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.actionSave)),
               ],
-              const SizedBox(height: AppSpacing.lg),
-              FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.actionSave)),
-            ],
+            ),
           ),
         ),
       ),
