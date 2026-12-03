@@ -8,7 +8,8 @@ stop and ask instead of silently diverging.
 
 - Only build what `docs/PLAN.md` puts in v1. Anything from "Out of scope for v1" needs an explicit decision.
 - No paid services, SDKs or APIs. No network calls at runtime. No analytics, ads or crash reporting.
-- No extra Android permissions beyond what the plan requires (no contacts, no notifications, no storage).
+- No extra Android permissions beyond what the plan requires (notifications and boot-completed for reminders
+  only; no contacts, no storage, no internet).
 
 ## Code
 
