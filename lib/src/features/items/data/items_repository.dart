@@ -76,6 +76,19 @@ class ItemsRepository {
     required String note,
     String? photoPath,
   }) async {
+    await _db.transaction(() async {
+      await _writeItem(id, name: name, homePlace: homePlace, note: note, photoPath: photoPath);
+      await _renameInLoans(id, name);
+    });
+  }
+
+  Future<void> _writeItem(
+    int id, {
+    required String name,
+    required String homePlace,
+    required String note,
+    String? photoPath,
+  }) async {
     await (_db.update(_db.items)..where((t) => t.id.equals(id))).write(
       ItemsCompanion(
         name: Value(name),
@@ -86,6 +99,18 @@ class ItemsRepository {
         updatedAt: Value(_clock()),
       ),
     );
+  }
+
+  Future<void> _renameInLoans(int itemId, String name) async {
+    final loans = await (_db.select(_db.loans)..where((t) => t.itemId.equals(itemId))).get();
+    for (final loan in loans.where((loan) => loan.itemName != name)) {
+      await (_db.update(_db.loans)..where((t) => t.id.equals(loan.id))).write(
+        LoansCompanion(
+          itemName: Value(name),
+          searchText: Value(buildSearchText([name, loan.person, loan.note])),
+        ),
+      );
+    }
   }
 
   Future<void> delete(int id) {

@@ -1,11 +1,13 @@
 // Main screen with the bottom navigation: Items, Loans and Circuits tabs, each keeping its own state,
-// plus the shared app bar with the settings action.
+// plus the shared app bar with search and settings.
 
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/l10n.dart';
 import '../core/widgets/empty_state.dart';
 import '../features/items/ui/items_tab.dart';
+import '../features/loans/ui/loans_tab.dart';
+import '../features/search/ui/search_screen.dart';
 import '../features/settings/ui/settings_screen.dart';
 
 class HomeShell extends StatefulWidget {
@@ -28,6 +30,11 @@ class _HomeShellState extends State<HomeShell> {
         title: Text(titles[_index]),
         actions: [
           IconButton(
+            tooltip: l10n.actionSearch,
+            icon: const Icon(Icons.search),
+            onPressed: () => Navigator.of(context).push(SearchScreen.route()),
+          ),
+          IconButton(
             tooltip: l10n.actionSettings,
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => Navigator.of(context).push(SettingsScreen.route()),
@@ -38,7 +45,7 @@ class _HomeShellState extends State<HomeShell> {
         index: _index,
         children: [
           const ItemsTab(),
-          EmptyState(icon: Icons.swap_horiz, message: l10n.loansComingSoon),
+          const LoansTab(),
           EmptyState(icon: Icons.electrical_services_outlined, message: l10n.circuitsComingSoon),
         ],
       ),

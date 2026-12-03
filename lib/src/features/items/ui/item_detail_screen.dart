@@ -8,6 +8,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/confirm_delete_dialog.dart';
 import '../../../core/widgets/stored_photo.dart';
+import '../application/item_detail_sections.dart';
 import '../application/items_providers.dart';
 import '../domain/item_errors.dart';
 import '../domain/item_overview.dart';
@@ -104,6 +105,10 @@ class ItemDetailScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.md),
               _Section(label: l10n.itemHomePlace, value: item.homePlace),
               if (item.note.isNotEmpty) _Section(label: l10n.itemNote, value: item.note),
+              for (final section in ref.watch(itemDetailSectionsProvider)) ...[
+                const SizedBox(height: AppSpacing.sm),
+                section(context, overview),
+              ],
             ],
           ),
         );

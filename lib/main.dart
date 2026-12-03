@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'src/app/app.dart';
+import 'src/app/feature_overrides.dart';
 import 'src/core/licenses/font_licenses.dart';
 import 'src/core/providers.dart';
 import 'src/core/storage/app_storage.dart';
@@ -21,6 +22,7 @@ Future<void> main() async {
     overrides: [
       sharedPreferencesProvider.overrideWithValue(preferences),
       appStorageProvider.overrideWithValue(storage),
+      ...featureOverrides,
     ],
   );
   unawaited(container.read(photoCleanupProvider).run().catchError((Object _) => 0));

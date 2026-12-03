@@ -11,11 +11,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shednote/src/app/app.dart';
+import 'package:shednote/src/app/feature_overrides.dart';
 import 'package:shednote/src/core/database/app_database.dart';
 import 'package:shednote/src/core/photos/photo_picker.dart';
 import 'package:shednote/src/core/providers.dart';
+import 'package:shednote/src/core/sharing/text_sharer.dart';
 import 'package:shednote/src/core/storage/app_storage.dart';
 import 'package:shednote/src/core/theme/app_theme.dart';
+import 'package:shednote/src/features/loans/application/loans_providers.dart';
 
 AppDatabase createTestDatabase() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -39,6 +42,13 @@ class FakePhotoPicker implements PhotoPicker {
   Future<String?> pick(PhotoSource source) async => nextPath;
 }
 
+class FakeTextSharer implements TextSharer {
+  final List<String> shared = [];
+
+  @override
+  Future<void> share(String text) async => shared.add(text);
+}
+
 class TestHarness {
   TestHarness({required this.database, required this.storage, required this.preferences});
 
@@ -46,6 +56,7 @@ class TestHarness {
   final AppStorage storage;
   final SharedPreferences preferences;
   final FakePhotoPicker picker = FakePhotoPicker();
+  final FakeTextSharer sharer = FakeTextSharer();
   DateTime now = DateTime(2026, 5, 10, 12);
 
   static Future<TestHarness> create({Map<String, Object> preferences = const {}}) async {
@@ -65,6 +76,8 @@ class TestHarness {
     sharedPreferencesProvider.overrideWithValue(preferences),
     photoPickerProvider.overrideWithValue(picker),
     clockProvider.overrideWithValue(() => now),
+    textSharerProvider.overrideWithValue(sharer),
+    ...featureOverrides,
   ];
 
   ProviderContainer container() {

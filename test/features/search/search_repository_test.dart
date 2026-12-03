@@ -1,0 +1,61 @@
+// Unit tests for global search: diacritic folding, matching by holder, loans and wildcard escaping.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shednote/src/core/database/app_database.dart';
+import 'package:shednote/src/features/items/data/items_repository.dart';
+import 'package:shednote/src/features/loans/data/loans_repository.dart';
+import 'package:shednote/src/features/loans/domain/loan_draft.dart';
+import 'package:shednote/src/features/search/data/search_repository.dart';
+
+import '../../helpers/test_app.dart';
+
+void main() {
+  late AppDatabase db;
+  late ItemsRepository items;
+  late LoansRepository loans;
+  late SearchRepository search;
+  final now = DateTime(2026, 5, 10);
+
+  setUp(() {
+    db = createTestDatabase();
+    items = ItemsRepository(db, clock: () => now);
+    loans = LoansRepository(db);
+    search = SearchRepository(db);
+  });
+  tearDown(() => db.close());
+
+  Future<List<String>> itemNames(String query) async =>
+      (await search.watchItems(query).first).map((o) => o.item.name).toList();
+
+  test('finds items by name and place without Polish letters', () async {
+    await items.insert(name: 'Łopata', homePlace: 'Szopa', note: '');
+    await items.insert(name: 'Wiertła do drewna', homePlace: 'Garaż, szuflada 2', note: '');
+    expect(await itemNames('lopata'), ['Łopata']);
+    expect(await itemNames('GARAZ'), ['Wiertła do drewna']);
+    expect(await itemNames('wiertla'), ['Wiertła do drewna']);
+  });
+
+  test('finds a lent item by the person holding it, but not after return', () async {
+    final id = await items.insert(name: 'Wyrzynarka', homePlace: 'Garaż', note: '');
+    final loanId = await loans.create(LoanDraft.lentOut(itemId: id, person: 'Marek', lentAt: now));
+    final hits = await search.watchItems('marek').first;
+    expect(hits.single.activeLoan!.person, 'Marek');
+
+    await loans.markReturned(loanId, now);
+    expect(await itemNames('marek'), isEmpty);
+    expect((await search.watchLoans('marek').first).single.itemName, 'Wyrzynarka');
+  });
+
+  test('finds borrowed loans by item and owner', () async {
+    await loans.create(LoanDraft.borrowed(itemName: 'Drabina', owner: 'Sąsiad', lentAt: now));
+    expect((await search.watchLoans('sasiad').first).single.itemName, 'Drabina');
+    expect(await search.watchLoans('drabina').first, hasLength(1));
+  });
+
+  test('treats LIKE wildcards literally', () async {
+    await items.insert(name: 'Farba 100%', homePlace: 'Garaż', note: '');
+    await items.insert(name: 'Farba 1000', homePlace: 'Garaż', note: '');
+    expect(await itemNames('100%'), ['Farba 100%']);
+    expect(await itemNames('_'), isEmpty);
+  });
+}
