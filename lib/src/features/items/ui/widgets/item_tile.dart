@@ -7,6 +7,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/stored_photo.dart';
 import '../../domain/item_overview.dart';
+import '../../domain/item_symbol.dart';
+import 'item_symbols.dart';
 
 class ItemTile extends StatelessWidget {
   const ItemTile({super.key, required this.overview, required this.onTap});
@@ -22,7 +24,7 @@ class ItemTile extends StatelessWidget {
       onTap: onTap,
       leading: StoredPhoto(
         relativePath: overview.item.photoPath,
-        placeholderIcon: Icons.handyman_outlined,
+        placeholderIcon: iconForSymbol(ItemSymbol.fromKey(overview.item.icon)),
         size: AppSpacing.thumbnail,
       ),
       title: Text(overview.item.name),

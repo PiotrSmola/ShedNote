@@ -11,6 +11,7 @@ class Items extends Table {
   TextColumn get homePlace => text().withLength(min: 1, max: FieldLimits.shortText)();
   TextColumn get note => text().withLength(max: FieldLimits.longText).withDefault(const Constant(''))();
   TextColumn get photoPath => text().nullable()();
+  TextColumn get icon => text().nullable()();
   TextColumn get searchText => text()();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
@@ -54,6 +55,7 @@ class Circuits extends Table {
   IntColumn get boardId => integer().references(Boards, #id, onDelete: KeyAction.cascade)();
   IntColumn get number => integer()();
   TextColumn get name => text().withLength(min: 1, max: FieldLimits.shortText)();
+  TextColumn get area => text().withLength(max: FieldLimits.shortText).withDefault(const Constant(''))();
   TextColumn get feeds => text().withDefault(const Constant(''))();
   RealColumn get x => real().nullable()();
   RealColumn get y => real().nullable()();

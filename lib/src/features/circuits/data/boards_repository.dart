@@ -50,6 +50,15 @@ class BoardsRepository {
   Future<Circuit?> findCircuit(int id) =>
       (_db.select(_db.circuits)..where((t) => t.id.equals(id))).getSingleOrNull();
 
+  Stream<List<String>> watchAreas() {
+    final query = _db.selectOnly(_db.circuits, distinct: true)
+      ..addColumns([_db.circuits.area])
+      ..where(_db.circuits.area.equals('').not());
+    return query.watch().map(
+      (rows) => rows.map((row) => row.read(_db.circuits.area)!).toList()..sort(compareForSorting),
+    );
+  }
+
   Future<int> nextCircuitNumber(int boardId) async {
     final max = _db.circuits.number.max();
     final row =
@@ -113,6 +122,7 @@ class BoardsRepository {
             boardId: boardId,
             number: draft.number,
             name: draft.name,
+            area: Value(draft.area),
             feeds: Value(draft.feeds),
             x: Value(draft.position?.dx),
             y: Value(draft.position?.dy),
@@ -127,6 +137,7 @@ class BoardsRepository {
       CircuitsCompanion(
         number: Value(draft.number),
         name: Value(draft.name),
+        area: Value(draft.area),
         feeds: Value(draft.feeds),
         x: Value(draft.position?.dx),
         y: Value(draft.position?.dy),
@@ -149,5 +160,5 @@ class BoardsRepository {
     if (!draft.isValid) throw ArgumentError.value(draft, 'draft', 'Incomplete circuit');
   }
 
-  String _circuitSearchText(CircuitDraft draft) => buildSearchText([draft.name, draft.feeds]);
+  String _circuitSearchText(CircuitDraft draft) => buildSearchText([draft.name, draft.area, draft.feeds]);
 }

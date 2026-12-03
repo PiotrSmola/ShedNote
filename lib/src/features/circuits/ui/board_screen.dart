@@ -442,10 +442,11 @@ class _CircuitList extends StatelessWidget {
 
   Widget? _subtitle(BuildContext context, Circuit circuit, AppTextStyles styles) {
     final notPlaced = hasPhoto && circuit.x == null;
-    if (circuit.feeds.isEmpty && !notPlaced) return null;
+    if (circuit.area.isEmpty && circuit.feeds.isEmpty && !notPlaced) return null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (circuit.area.isNotEmpty) Text(circuit.area, style: styles.fieldLabel),
         if (circuit.feeds.isNotEmpty) Text(circuit.feeds),
         if (notPlaced) Text(context.l10n.circuitNotPlaced, style: styles.highlightedSubtitle),
       ],

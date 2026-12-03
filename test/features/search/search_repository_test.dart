@@ -67,13 +67,17 @@ void main() {
     final house = await boards.insertBoard(name: 'Dom');
     await boards.insertBoard(name: 'Altana');
     await boards.insertCircuit(garage, CircuitDraft(number: 3, name: 'Ogród', feeds: 'Pompa, oświetlenie'));
-    await boards.insertCircuit(house, CircuitDraft(number: 1, name: 'Kuchnia', feeds: 'Lodówka'));
+    await boards.insertCircuit(
+      house,
+      CircuitDraft(number: 1, name: 'Gniazdka', area: 'Cała kuchnia', feeds: 'Lodówka'),
+    );
 
     final byFeed = await search.watchCircuits('oswietlenie').first;
     expect(byFeed.map((h) => (h.circuit.name, h.board.name)), [('Ogród', 'Garaż')]);
     expect(await search.watchCircuits('garaz').first, isEmpty);
     expect((await search.watchBoards('garaz').first).map((b) => b.name), ['Garaż']);
     expect(await search.watchCircuits('pralka').first, isEmpty);
+    expect((await search.watchCircuits('cala kuchnia').first).map((h) => h.circuit.area), ['Cała kuchnia']);
     expect((await search.watchBoards('altana').first).map((b) => b.name), ['Altana']);
   });
 }

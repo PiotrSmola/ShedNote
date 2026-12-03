@@ -1,4 +1,4 @@
-// Form for adding or editing a circuit: breaker number, name and what it powers. Editing keeps the marker.
+// Form for adding or editing a circuit: breaker number, name, room or part of the house and what it powers. Editing keeps the marker.
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +8,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/field_limits.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/suggestion_field.dart';
 import '../application/circuits_providers.dart';
 import '../domain/circuit_drafts.dart';
 
@@ -35,6 +36,7 @@ class _CircuitFormScreenState extends ConsumerState<CircuitFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _number;
   late final TextEditingController _name;
+  late final TextEditingController _area;
   late final TextEditingController _feeds;
   bool _saving = false;
 
@@ -44,6 +46,7 @@ class _CircuitFormScreenState extends ConsumerState<CircuitFormScreen> {
     final circuit = widget.circuit;
     _number = TextEditingController(text: '${circuit?.number ?? widget.suggestedNumber}');
     _name = TextEditingController(text: circuit?.name);
+    _area = TextEditingController(text: circuit?.area);
     _feeds = TextEditingController(text: circuit?.feeds);
   }
 
@@ -51,6 +54,7 @@ class _CircuitFormScreenState extends ConsumerState<CircuitFormScreen> {
   void dispose() {
     _number.dispose();
     _name.dispose();
+    _area.dispose();
     _feeds.dispose();
     super.dispose();
   }
@@ -70,6 +74,7 @@ class _CircuitFormScreenState extends ConsumerState<CircuitFormScreen> {
     final draft = CircuitDraft(
       number: _parsedNumber!,
       name: _name.text,
+      area: _area.text,
       feeds: _feeds.text,
       position: position,
     );
@@ -131,6 +136,13 @@ class _CircuitFormScreenState extends ConsumerState<CircuitFormScreen> {
                   counterText: '',
                 ),
                 validator: (value) => (value ?? '').trim().isEmpty ? l10n.circuitNameRequired : null,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              SuggestionField(
+                controller: _area,
+                suggestions: ref.watch(circuitAreasProvider).value ?? const [],
+                label: l10n.circuitAreaLabel,
+                hint: l10n.circuitAreaHint,
               ),
               const SizedBox(height: AppSpacing.md),
               TextFormField(

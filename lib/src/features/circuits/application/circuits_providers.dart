@@ -34,3 +34,7 @@ final boardProvider = StreamProvider.autoDispose.family<Board?, int>(
 final circuitsProvider = StreamProvider.autoDispose.family<List<Circuit>, int>(
   (ref, boardId) => ref.watch(boardsRepositoryProvider).watchCircuits(boardId),
 );
+
+final circuitAreasProvider = StreamProvider.autoDispose<List<String>>(
+  (ref) => ref.watch(boardsRepositoryProvider).watchAreas(),
+);

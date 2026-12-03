@@ -158,10 +158,11 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
               subtitle: Text(
                 [
                   l10n.searchCircuitOn(hit.circuit.number, hit.board.name),
+                  if (hit.circuit.area.isNotEmpty) hit.circuit.area,
                   if (hit.circuit.feeds.isNotEmpty) hit.circuit.feeds,
                 ].join('\n'),
               ),
-              isThreeLine: hit.circuit.feeds.isNotEmpty,
+              isThreeLine: hit.circuit.feeds.isNotEmpty || hit.circuit.area.isNotEmpty,
               onTap: () =>
                   Navigator.of(context)
                       .push(BoardScreen.route(hit.board.id, highlightCircuitId: hit.circuit.id)),

@@ -57,4 +57,33 @@ void main() {
     expect(find.text('Rzeczy'), findsWidgets);
     expect(find.text('Dodaj pierwszą rzecz'), findsOneWidget);
   });
+
+  testWidgets('picking an icon stores it with the item', (tester) async {
+    final harness = await TestHarness.create(preferences: {'language': 'english'});
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Items').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add your first item'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Ladder');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Home place'), 'Shed');
+    await tester.scrollUntilVisible(find.text('Choose icon'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Choose icon'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Ladder'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ladder'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.widgetWithText(FilledButton, 'Save'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+
+    final item = await harness.database.select(harness.database.items).getSingle();
+    expect(item.icon, 'ladder');
+  });
 }

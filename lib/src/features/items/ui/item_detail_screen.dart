@@ -12,8 +12,10 @@ import '../application/item_detail_sections.dart';
 import '../application/items_providers.dart';
 import '../domain/item_errors.dart';
 import '../domain/item_overview.dart';
+import '../domain/item_symbol.dart';
 import 'item_form_screen.dart';
 import 'widgets/item_status_chip.dart';
+import 'widgets/item_symbols.dart';
 
 enum _ItemAction { edit, delete }
 
@@ -92,7 +94,7 @@ class ItemDetailScreen extends ConsumerWidget {
               if (item.photoPath != null) ...[
                 StoredPhoto(
                   relativePath: item.photoPath,
-                  placeholderIcon: Icons.handyman_outlined,
+                  placeholderIcon: iconForSymbol(ItemSymbol.fromKey(item.icon)),
                   height: AppSpacing.detailPhotoHeight,
                   semanticLabel: l10n.photoOf(item.name),
                 ),

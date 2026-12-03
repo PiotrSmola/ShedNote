@@ -39,6 +39,7 @@ class ItemEditor {
           homePlace: draft.homePlace,
           note: draft.note,
           photoPath: photoPath,
+          icon: draft.symbol?.name,
         );
       } else {
         await _repository.update(
@@ -47,11 +48,12 @@ class ItemEditor {
           homePlace: draft.homePlace,
           note: draft.note,
           photoPath: photoPath,
+          icon: draft.symbol?.name,
         );
         savedId = id;
       }
     } catch (_) {
-      await _photos.delete(importedPhoto);
+      await _deleteQuietly(importedPhoto);
       rethrow;
     }
 
