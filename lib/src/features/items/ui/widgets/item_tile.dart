@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/stored_photo.dart';
 import '../../domain/item_overview.dart';
 
@@ -16,7 +17,6 @@ class ItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final loan = overview.activeLoan;
     return ListTile(
       onTap: onTap,
@@ -28,13 +28,7 @@ class ItemTile extends StatelessWidget {
       title: Text(overview.item.name),
       subtitle: loan == null
           ? Text(overview.item.homePlace)
-          : Text(
-              l10n.itemWithPerson(loan.person),
-              style: theme.listTileTheme.subtitleTextStyle?.copyWith(
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+          : Text(l10n.itemWithPerson(loan.person), style: AppTextStyles.of(context).highlightedSubtitle),
     );
   }
 }

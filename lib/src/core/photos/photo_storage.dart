@@ -46,7 +46,12 @@ class PhotoStorage {
     }
   }
 
-  Future<int> deleteUnreferenced(Set<String> referencedPaths) async {
+  Future<int> deleteUnreferenced(
+    Set<String> referencedPaths, {
+    Duration minAge = Duration.zero,
+    DateTime? now,
+  }) async {
+    final cutoff = (now ?? DateTime.now()).subtract(minAge);
     final directory = _storage.photosDirectory;
     if (!await directory.exists()) return 0;
     final referenced = referencedPaths.map(p.normalize).toSet();
@@ -54,7 +59,7 @@ class PhotoStorage {
     await for (final entity in directory.list()) {
       if (entity is! File) continue;
       final relative = p.normalize(p.relative(entity.path, from: _storage.rootDirectory.path));
-      if (!referenced.contains(relative)) {
+      if (!referenced.contains(relative) && !(await entity.lastModified()).isAfter(cutoff)) {
         await entity.delete();
         removed++;
       }

@@ -17,12 +17,12 @@ class ItemStatusChip extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final loan = overview.activeLoan;
     final lent = loan != null;
-    final label = lent ? '${l10n.itemStatusLent} · ${l10n.itemWithPerson(loan.person)}' : l10n.itemStatusHome;
+    final label = lent ? l10n.itemStatusLentTo(loan.person) : l10n.itemStatusHome;
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm + AppSpacing.xs,
-        vertical: AppSpacing.xs + 2,
+        horizontal: AppSpacing.chipHorizontal,
+        vertical: AppSpacing.chipVertical,
       ),
       decoration: BoxDecoration(
         color: lent ? scheme.primaryContainer : scheme.secondaryContainer,
@@ -33,7 +33,7 @@ class ItemStatusChip extends StatelessWidget {
         children: [
           Icon(
             lent ? Icons.call_made : Icons.check_circle_outline,
-            size: AppSpacing.md + 2,
+            size: AppSpacing.chipIcon,
             color: lent ? scheme.primary : scheme.secondary,
           ),
           const SizedBox(width: AppSpacing.sm),

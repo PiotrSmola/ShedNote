@@ -54,5 +54,8 @@
   "settingsDataNote": "Wpisy i zdjęcia są przechowywane tylko na tym telefonie. Odinstalowanie aplikacji je usuwa, chyba że wyeksportujesz kopię zapasową.",
   "settingsAbout": "O aplikacji",
   "settingsVersion": "Wersja {version}",
-  "settingsLicenses": "Licencje open source"
+  "settingsLicenses": "Licencje open source",
+  "loadFailed": "Nie udało się wczytać danych.",
+  "deleteFailed": "Nie udało się usunąć. Spróbuj ponownie.",
+  "itemStatusLentTo": "Pożyczona: {person}"
 }

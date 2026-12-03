@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/field_limits.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/photos/photo_change.dart';
 import '../../../core/photos/photo_storage.dart';
@@ -62,7 +63,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
             ItemDraft(name: _name.text, homePlace: _place.text, note: _note.text, photo: _photo),
             id: widget.item?.id,
           );
-      navigator.pop(id);
+      if (mounted) navigator.pop(id);
     } on PhotoImportException {
       messenger.showSnackBar(
         SnackBar(
@@ -80,46 +81,55 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.item == null ? l10n.itemNew : l10n.itemEdit),
-        actions: [
-          TextButton(onPressed: _saving ? null : _save, child: Text(l10n.actionSave)),
-          const SizedBox(width: AppSpacing.sm),
-        ],
-      ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          children: [
-            TextFormField(
-              controller: _name,
-              autofocus: widget.item == null,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(labelText: l10n.itemNameLabel, hintText: l10n.itemNameHint),
-              validator: (value) => (value ?? '').trim().isEmpty ? l10n.itemNameRequired : null,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            PlaceField(controller: _place),
-            const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _note,
-              minLines: 2,
-              maxLines: 5,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(labelText: l10n.itemNoteLabel),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            PhotoField(
-              storedPath: widget.item?.photoPath,
-              change: _photo,
-              onChanged: (change) => setState(() => _photo = change),
-              placeholderIcon: Icons.handyman_outlined,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.actionSave)),
+    return PopScope(
+      canPop: !_saving,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(widget.item == null ? l10n.itemNew : l10n.itemEdit),
+          actions: [
+            TextButton(onPressed: _saving ? null : _save, child: Text(l10n.actionSave)),
+            const SizedBox(width: AppSpacing.sm),
           ],
+        ),
+        body: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            children: [
+              TextFormField(
+                controller: _name,
+                autofocus: widget.item == null,
+                textCapitalization: TextCapitalization.sentences,
+                maxLength: FieldLimits.shortText,
+                decoration: InputDecoration(
+                  labelText: l10n.itemNameLabel,
+                  hintText: l10n.itemNameHint,
+                  counterText: '',
+                ),
+                validator: (value) => (value ?? '').trim().isEmpty ? l10n.itemNameRequired : null,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              PlaceField(controller: _place),
+              const SizedBox(height: AppSpacing.md),
+              TextFormField(
+                controller: _note,
+                minLines: 2,
+                maxLines: 5,
+                textCapitalization: TextCapitalization.sentences,
+                maxLength: FieldLimits.longText,
+                decoration: InputDecoration(labelText: l10n.itemNoteLabel, counterText: ''),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              PhotoField(
+                storedPath: widget.item?.photoPath,
+                change: _photo,
+                onChanged: (change) => setState(() => _photo = change),
+                placeholderIcon: Icons.handyman_outlined,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.actionSave)),
+            ],
+          ),
         ),
       ),
     );

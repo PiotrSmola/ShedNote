@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../application/items_providers.dart';
 import 'item_detail_screen.dart';
@@ -32,7 +33,7 @@ class ItemsTab extends ConsumerWidget {
           : null,
       body: items.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text(l10n.saveFailed)),
+        error: (error, _) => Center(child: Text(l10n.loadFailed)),
         data: (list) => list.isEmpty
             ? EmptyState(
                 icon: Icons.inventory_2_outlined,
@@ -41,7 +42,7 @@ class ItemsTab extends ConsumerWidget {
                 onAction: () => _add(context),
               )
             : ListView.separated(
-                padding: const EdgeInsets.only(bottom: kFloatingActionButtonMargin * 6),
+                padding: const EdgeInsets.only(bottom: AppSpacing.listBottomInset),
                 itemCount: list.length,
                 separatorBuilder: (_, _) => const Divider(),
                 itemBuilder: (context, index) {

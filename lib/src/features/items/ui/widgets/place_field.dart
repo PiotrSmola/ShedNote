@@ -3,6 +3,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/database/field_limits.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/search/fold_for_search.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -47,7 +48,12 @@ class _PlaceFieldState extends ConsumerState<PlaceField> {
         controller: textController,
         focusNode: focusNode,
         textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(labelText: l10n.itemPlaceLabel, hintText: l10n.itemPlaceHint),
+        maxLength: FieldLimits.shortText,
+        decoration: InputDecoration(
+          labelText: l10n.itemPlaceLabel,
+          hintText: l10n.itemPlaceHint,
+          counterText: '',
+        ),
         validator: (value) => (value ?? '').trim().isEmpty ? l10n.itemPlaceRequired : null,
         onFieldSubmitted: (_) => onSubmitted(),
       ),

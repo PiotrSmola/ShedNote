@@ -27,13 +27,17 @@
   "itemWithPerson": "With {person}",
   "@itemWithPerson": {
     "placeholders": {
-      "person": {"type": "String"}
+      "person": {
+        "type": "String"
+      }
     }
   },
   "itemUsuallyAt": "Usually: {place}",
   "@itemUsuallyAt": {
     "placeholders": {
-      "place": {"type": "String"}
+      "place": {
+        "type": "String"
+      }
     }
   },
   "itemStatusHome": "In place",
@@ -46,7 +50,9 @@
   "deleteConfirmTitle": "Delete “{name}”?",
   "@deleteConfirmTitle": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "deleteConfirmBody": "This cannot be undone.",
@@ -59,7 +65,9 @@
   "photoOf": "Photo of {name}",
   "@photoOf": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "saveFailed": "Could not save. Please try again.",
@@ -76,8 +84,20 @@
   "settingsVersion": "Version {version}",
   "@settingsVersion": {
     "placeholders": {
-      "version": {"type": "String"}
+      "version": {
+        "type": "String"
+      }
     }
   },
-  "settingsLicenses": "Open-source licences"
+  "settingsLicenses": "Open-source licences",
+  "loadFailed": "Could not load data.",
+  "deleteFailed": "Could not delete. Please try again.",
+  "itemStatusLentTo": "Lent out to {person}",
+  "@itemStatusLentTo": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      }
+    }
+  }
 }

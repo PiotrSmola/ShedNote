@@ -19,10 +19,10 @@ final itemsProvider = StreamProvider<List<ItemOverview>>(
   (ref) => ref.watch(itemsRepositoryProvider).watchAll(),
 );
 
-final itemProvider = StreamProvider.family<ItemOverview?, int>(
+final itemProvider = StreamProvider.autoDispose.family<ItemOverview?, int>(
   (ref, id) => ref.watch(itemsRepositoryProvider).watchById(id),
 );
 
-final placesProvider = StreamProvider<List<String>>(
+final placesProvider = StreamProvider.autoDispose<List<String>>(
   (ref) => ref.watch(itemsRepositoryProvider).watchPlaces(),
 );

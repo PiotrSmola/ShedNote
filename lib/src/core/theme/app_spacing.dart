@@ -11,6 +11,10 @@ abstract final class AppSpacing {
   static const double touchTarget = 48;
   static const double detailPhotoHeight = 240;
   static const double marker = 32;
+  static const double listBottomInset = 96;
+  static const double chipHorizontal = 12;
+  static const double chipVertical = 6;
+  static const double chipIcon = 18;
 
   static const double radiusSm = 6;
   static const double radiusMd = 10;

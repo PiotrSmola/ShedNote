@@ -71,6 +71,10 @@ void main() {
     );
   });
 
+  test('rejects a lent-out loan without an item', () async {
+    await expectLater(() => insertLoan(direction: LoanDirection.lentOut), throwsA(isA<SqliteException>()));
+  });
+
   test('rejects a due date before the loan date', () async {
     final itemId = await insertItem('Jigsaw');
     await expectLater(

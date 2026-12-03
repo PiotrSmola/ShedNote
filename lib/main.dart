@@ -1,4 +1,7 @@
-// Entry point: prepares storage and preferences, registers font licences and starts the app.
+// Entry point: prepares storage and preferences, registers font licences, schedules photo cleanup
+// and starts the app.
+
+import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,13 +17,12 @@ Future<void> main() async {
   registerFontLicenses();
   final preferences = await SharedPreferences.getInstance();
   final storage = await AppStorage.open();
-  runApp(
-    ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(preferences),
-        appStorageProvider.overrideWithValue(storage),
-      ],
-      child: const ShedNoteApp(),
-    ),
+  final container = ProviderContainer(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(preferences),
+      appStorageProvider.overrideWithValue(storage),
+    ],
   );
+  unawaited(container.read(photoCleanupProvider).run().catchError((Object _) => 0));
+  runApp(UncontrolledProviderScope(container: container, child: const ShedNoteApp()));
 }

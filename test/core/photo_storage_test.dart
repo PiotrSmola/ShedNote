@@ -40,4 +40,16 @@ void main() {
     expect(photos.resolve(kept).existsSync(), isTrue);
     expect(photos.resolve(dropped).existsSync(), isFalse);
   });
+
+  test('deleteUnreferenced keeps files younger than minAge', () async {
+    final storage = createTestStorage();
+    final photos = PhotoStorage(storage);
+    final source = File(p.join(storage.rootDirectory.path, 'a.jpg'))..writeAsBytesSync([1]);
+    final fresh = await photos.importPhoto(source.path);
+
+    final removed = await photos.deleteUnreferenced({}, minAge: const Duration(hours: 1));
+
+    expect(removed, 0);
+    expect(photos.resolve(fresh).existsSync(), isTrue);
+  });
 }

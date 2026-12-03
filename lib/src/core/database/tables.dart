@@ -2,13 +2,14 @@
 
 import 'package:drift/drift.dart';
 
+import 'field_limits.dart';
 import 'loan_direction.dart';
 
 class Items extends Table {
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get name => text().withLength(min: 1, max: 200)();
-  TextColumn get homePlace => text().withLength(min: 1, max: 200)();
-  TextColumn get note => text().withDefault(const Constant(''))();
+  TextColumn get name => text().withLength(min: 1, max: FieldLimits.shortText)();
+  TextColumn get homePlace => text().withLength(min: 1, max: FieldLimits.shortText)();
+  TextColumn get note => text().withLength(max: FieldLimits.longText).withDefault(const Constant(''))();
   TextColumn get photoPath => text().nullable()();
   TextColumn get searchText => text()();
   DateTimeColumn get createdAt => dateTime()();
@@ -21,8 +22,8 @@ class Loans extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get direction => textEnum<LoanDirection>()();
   IntColumn get itemId => integer().nullable().references(Items, #id, onDelete: KeyAction.setNull)();
-  TextColumn get itemName => text().withLength(min: 1, max: 200)();
-  TextColumn get person => text().withLength(min: 1, max: 200)();
+  TextColumn get itemName => text().withLength(min: 1, max: FieldLimits.shortText)();
+  TextColumn get person => text().withLength(min: 1, max: FieldLimits.shortText)();
   DateTimeColumn get lentAt => dateTime()();
   DateTimeColumn get dueAt => dateTime().nullable()();
   DateTimeColumn get returnedAt => dateTime().nullable()();
@@ -39,7 +40,7 @@ class Loans extends Table {
 
 class Boards extends Table {
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get name => text().withLength(min: 1, max: 200)();
+  TextColumn get name => text().withLength(min: 1, max: FieldLimits.shortText)();
   TextColumn get photoPath => text().nullable()();
   IntColumn get photoWidth => integer().nullable()();
   IntColumn get photoHeight => integer().nullable()();
@@ -52,7 +53,7 @@ class Circuits extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get boardId => integer().references(Boards, #id, onDelete: KeyAction.cascade)();
   IntColumn get number => integer()();
-  TextColumn get name => text().withLength(min: 1, max: 200)();
+  TextColumn get name => text().withLength(min: 1, max: FieldLimits.shortText)();
   TextColumn get feeds => text().withDefault(const Constant(''))();
   RealColumn get x => real().nullable()();
   RealColumn get y => real().nullable()();

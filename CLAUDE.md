@@ -53,12 +53,18 @@ flutter analyze
 flutter test
 ```
 
+- While working, run only the tests of the changed code and of the code that depends on it
+  (e.g. `flutter test test/features/items test/core/database_constraints_test.dart`); the full suite runs in
+  CI on every PR. Reviews likewise cover the changed files and their direct dependents, not the whole repo.
 - New logic needs unit tests; new screens need at least one widget test.
 - `flutter analyze` must report zero issues; code is formatted with the project's `page_width: 110`.
 - Tests use `test/helpers/test_app.dart` (in-memory database, temporary storage, fake photo picker).
 - Inside `testWidgets` never perform real async I/O (files, `createTemp`, platform channels) outside
   `tester.runAsync`; it never completes under fake async and the test hangs.
 - Assertions on futures that throw use `await expectLater(...)`, never a bare `expect(...)`.
+- Go back in widget tests with `tester.tap(find.byType(BackButton))`; `tester.pageBack()` looks for the
+  framework's deprecated Material types and fails. Run tests with `--timeout 60s` so a failing widget test
+  cannot hang the run.
 - Run long commands with a timeout (≤ 5 min) and check background jobs before they exceed 5 minutes.
 
 ## Git

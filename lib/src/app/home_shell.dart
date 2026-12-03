@@ -1,5 +1,5 @@
 // Main screen with the bottom navigation: Items, Loans and Circuits tabs, each keeping its own state,
-// plus the shared app bar with search and settings.
+// plus the shared app bar with the settings action.
 
 import 'package:material_ui/material_ui.dart';
 

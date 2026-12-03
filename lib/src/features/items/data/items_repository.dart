@@ -4,13 +4,10 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/search/fold_for_search.dart';
+import '../domain/item_errors.dart';
 import '../domain/item_overview.dart';
 
-class ItemHasActiveLoanException implements Exception {
-  const ItemHasActiveLoanException(this.itemId);
-
-  final int itemId;
-}
+export '../domain/item_errors.dart';
 
 class ItemsRepository {
   ItemsRepository(this._db, {required this._clock});

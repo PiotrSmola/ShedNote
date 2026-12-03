@@ -5,10 +5,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/confirm_delete_dialog.dart';
 import '../../../core/widgets/stored_photo.dart';
 import '../application/items_providers.dart';
-import '../data/items_repository.dart';
+import '../domain/item_errors.dart';
 import '../domain/item_overview.dart';
 import 'item_form_screen.dart';
 import 'widgets/item_status_chip.dart';
@@ -42,9 +43,11 @@ class ItemDetailScreen extends ConsumerWidget {
         if (!await confirmDelete(context, overview.item.name)) return;
         try {
           await ref.read(itemEditorProvider).delete(itemId);
-          navigator.pop();
+          if (context.mounted) navigator.pop();
         } on ItemHasActiveLoanException {
           messenger.showSnackBar(SnackBar(content: Text(l10n.itemDeleteBlocked)));
+        } catch (_) {
+          messenger.showSnackBar(SnackBar(content: Text(l10n.deleteFailed)));
         }
     }
   }
@@ -58,7 +61,7 @@ class ItemDetailScreen extends ConsumerWidget {
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (error, _) => Scaffold(
         appBar: AppBar(),
-        body: Center(child: Text(l10n.saveFailed)),
+        body: Center(child: Text(l10n.loadFailed)),
       ),
       data: (overview) {
         if (overview == null) {
@@ -123,7 +126,7 @@ class _Section extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          Text(label, style: AppTextStyles.of(context).fieldLabel),
           const SizedBox(height: AppSpacing.xs),
           Text(value, style: theme.textTheme.bodyLarge),
         ],

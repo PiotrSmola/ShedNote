@@ -1,6 +1,8 @@
 // Saves and deletes items while keeping photo files consistent with the database:
 // a new photo is copied before the write and the old file is removed only after the write succeeds.
 
+import 'dart:io';
+
 import '../../../core/photos/photo_change.dart';
 import '../../../core/photos/photo_storage.dart';
 import '../data/items_repository.dart';
@@ -55,7 +57,7 @@ class ItemEditor {
 
     final previousPhoto = existing?.photoPath;
     if (previousPhoto != null && previousPhoto != photoPath) {
-      await _photos.delete(previousPhoto);
+      await _deleteQuietly(previousPhoto);
     }
     return savedId;
   }
@@ -64,6 +66,14 @@ class ItemEditor {
     final item = await _repository.findById(id);
     if (item == null) return;
     await _repository.delete(id);
-    await _photos.delete(item.photoPath);
+    await _deleteQuietly(item.photoPath);
+  }
+
+  Future<void> _deleteQuietly(String? relativePath) async {
+    try {
+      await _photos.delete(relativePath);
+    } on FileSystemException {
+      return;
+    }
   }
 }

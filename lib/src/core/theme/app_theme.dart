@@ -10,6 +10,31 @@ abstract final class AppFonts {
   static const String body = 'SourceSans3';
 }
 
+@immutable
+class AppTextStyles extends ThemeExtension<AppTextStyles> {
+  const AppTextStyles({required this.highlightedSubtitle, required this.fieldLabel});
+
+  final TextStyle highlightedSubtitle;
+  final TextStyle fieldLabel;
+
+  static AppTextStyles of(BuildContext context) => Theme.of(context).extension<AppTextStyles>()!;
+
+  @override
+  AppTextStyles copyWith({TextStyle? highlightedSubtitle, TextStyle? fieldLabel}) => AppTextStyles(
+    highlightedSubtitle: highlightedSubtitle ?? this.highlightedSubtitle,
+    fieldLabel: fieldLabel ?? this.fieldLabel,
+  );
+
+  @override
+  AppTextStyles lerp(AppTextStyles? other, double t) {
+    if (other == null) return this;
+    return AppTextStyles(
+      highlightedSubtitle: TextStyle.lerp(highlightedSubtitle, other.highlightedSubtitle, t)!,
+      fieldLabel: TextStyle.lerp(fieldLabel, other.fieldLabel, t)!,
+    );
+  }
+}
+
 ThemeData buildAppTheme() {
   const scheme = ColorScheme(
     brightness: Brightness.light,
@@ -140,5 +165,14 @@ ThemeData buildAppTheme() {
       ),
     ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+    extensions: [
+      AppTextStyles(
+        highlightedSubtitle: textTheme.bodyMedium!.copyWith(
+          color: AppColors.brick,
+          fontWeight: FontWeight.w600,
+        ),
+        fieldLabel: textTheme.labelLarge!.copyWith(color: AppColors.graphiteMuted),
+      ),
+    ],
   );
 }

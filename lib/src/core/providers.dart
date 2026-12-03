@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'database/app_database.dart';
+import 'photos/photo_cleanup.dart';
 import 'photos/photo_picker.dart';
 import 'photos/photo_storage.dart';
 import 'storage/app_storage.dart';
@@ -28,3 +29,11 @@ final photoStorageProvider = Provider<PhotoStorage>((ref) => PhotoStorage(ref.wa
 final photoPickerProvider = Provider<PhotoPicker>((ref) => ImagePickerPhotoPicker());
 
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+final photoCleanupProvider = Provider<PhotoCleanup>(
+  (ref) => PhotoCleanup(
+    ref.watch(databaseProvider),
+    ref.watch(photoStorageProvider),
+    clock: ref.watch(clockProvider),
+  ),
+);
