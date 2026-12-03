@@ -1,5 +1,5 @@
 // Global search over folded `search_text` columns: items (also by the person holding them), loans and
-// circuits (also by their switchboard's name).
+// switchboards by name and circuits by name or what they power.
 
 import 'package:drift/drift.dart';
 
@@ -58,10 +58,7 @@ class SearchRepository {
     final circuits = _db.circuits;
     final boards = _db.boards;
     final select = _db.select(circuits).join([innerJoin(boards, boards.id.equalsExp(circuits.boardId))])
-      ..where(
-        circuits.searchText.like(pattern, escapeChar: likeEscapeChar) |
-            boards.searchText.like(pattern, escapeChar: likeEscapeChar),
-      )
+      ..where(circuits.searchText.like(pattern, escapeChar: likeEscapeChar))
       ..orderBy([
         OrderingTerm.asc(boards.searchText),
         OrderingTerm.asc(circuits.number),
@@ -73,5 +70,13 @@ class SearchRepository {
           .map((row) => CircuitHit(circuit: row.readTable(circuits), board: row.readTable(boards)))
           .toList(),
     );
+  }
+
+  Stream<List<Board>> watchBoards(String query) {
+    final select = _db.select(_db.boards)
+      ..where((t) => t.searchText.like(containsPattern(query), escapeChar: likeEscapeChar))
+      ..orderBy([(t) => OrderingTerm.asc(t.searchText), (t) => OrderingTerm.asc(t.id)])
+      ..limit(resultLimit);
+    return select.watch();
   }
 }

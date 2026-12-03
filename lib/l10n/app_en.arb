@@ -210,8 +210,8 @@
       }
     }
   },
-  "searchHint": "Search items, places, people",
-  "searchPrompt": "Type a name, place or person.",
+  "searchHint": "Search items, people, circuits",
+  "searchPrompt": "Type a name, place, person, room or device.",
   "searchNoResults": "Nothing found for “{query}”.",
   "@searchNoResults": {
     "placeholders": {
@@ -283,5 +283,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "searchBoardHit": "Switchboard"
 }

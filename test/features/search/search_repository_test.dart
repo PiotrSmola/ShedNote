@@ -61,17 +61,19 @@ void main() {
     expect(await itemNames('_'), isEmpty);
   });
 
-  test('finds circuits by what they power and by their switchboard', () async {
+  test('finds circuits by what they power and boards by name, even without circuits', () async {
     final boards = BoardsRepository(db, clock: () => now);
     final garage = await boards.insertBoard(name: 'Garaż');
     final house = await boards.insertBoard(name: 'Dom');
+    await boards.insertBoard(name: 'Altana');
     await boards.insertCircuit(garage, CircuitDraft(number: 3, name: 'Ogród', feeds: 'Pompa, oświetlenie'));
     await boards.insertCircuit(house, CircuitDraft(number: 1, name: 'Kuchnia', feeds: 'Lodówka'));
 
     final byFeed = await search.watchCircuits('oswietlenie').first;
     expect(byFeed.map((h) => (h.circuit.name, h.board.name)), [('Ogród', 'Garaż')]);
-    final byBoard = await search.watchCircuits('garaz').first;
-    expect(byBoard.map((h) => h.circuit.number), [3]);
+    expect(await search.watchCircuits('garaz').first, isEmpty);
+    expect((await search.watchBoards('garaz').first).map((b) => b.name), ['Garaż']);
     expect(await search.watchCircuits('pralka').first, isEmpty);
+    expect((await search.watchBoards('altana').first).map((b) => b.name), ['Altana']);
   });
 }

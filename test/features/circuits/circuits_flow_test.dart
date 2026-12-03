@@ -1,5 +1,5 @@
 // Widget tests for the circuits tab: adding a switchboard and circuit, placing a marker on the photo and
-// opening a circuit from search with its marker highlighted.
+// opening a circuit from search with its marker highlighted, and markers staying put while zooming.
 
 import 'dart:io';
 
@@ -12,7 +12,7 @@ import 'package:shednote/src/features/circuits/ui/widgets/board_photo_viewer.dar
 
 import '../../helpers/test_app.dart';
 
-Future<int> _seedBoardWithPhoto(TestHarness harness) {
+Future<int> _seedBoardWithPhoto(TestHarness harness, {int width = 400, int height = 300}) {
   const relative = 'photos/board.png';
   File('${harness.storage.photosDirectory.path}/board.png').writeAsBytesSync([0]);
   return harness.database
@@ -21,8 +21,8 @@ Future<int> _seedBoardWithPhoto(TestHarness harness) {
         BoardsCompanion.insert(
           name: 'Garage',
           photoPath: const Value(relative),
-          photoWidth: const Value(400),
-          photoHeight: const Value(300),
+          photoWidth: Value(width),
+          photoHeight: Value(height),
           searchText: 'garage',
           createdAt: harness.now,
         ),
@@ -125,4 +125,44 @@ void main() {
     final markers = tester.widgetList<CircuitMarker>(find.byType(CircuitMarker));
     expect(markers.where((m) => m.highlighted).length, 2);
   });
+
+  for (final (label, width, height) in [('landscape', 400, 300), ('portrait', 300, 400)]) {
+    testWidgets('marker stays on its image point and keeps its size when zooming ($label)', (tester) async {
+      final harness = await TestHarness.create(preferences: {'language': 'english'});
+      final boardId = await _seedBoardWithPhoto(harness, width: width, height: height);
+      await _seedCircuit(harness, boardId, x: 0.25, y: 0.75);
+      await tester.pumpWidget(harness.screen(BoardScreen(boardId: boardId)));
+      await tester.pumpAndSettle();
+
+      final photo = find.descendant(of: find.byType(BoardPhotoViewer), matching: find.byType(Image));
+      final marker = find.descendant(of: find.byType(BoardPhotoViewer), matching: find.byType(CircuitMarker));
+
+      void expectMarkerOnPoint() {
+        final image = tester.getRect(photo);
+        final expected = Offset(image.left + image.width * 0.25, image.top + image.height * 0.75);
+        final centre = tester.getCenter(marker);
+        expect(centre.dx, closeTo(expected.dx, 1));
+        expect(centre.dy, closeTo(expected.dy, 1));
+        expect(tester.getRect(marker).width, closeTo(32, 1));
+      }
+
+      expectMarkerOnPoint();
+      final before = tester.getRect(photo).width;
+
+      final centre = tester.getCenter(find.byType(BoardPhotoViewer));
+      final first = await tester.startGesture(centre - const Offset(20, 0));
+      final second = await tester.startGesture(centre + const Offset(20, 0));
+      for (var step = 1; step <= 10; step++) {
+        await first.moveTo(centre - Offset(20.0 + step * 8, 0));
+        await second.moveTo(centre + Offset(20.0 + step * 8, 0));
+        await tester.pump();
+      }
+      await first.up();
+      await second.up();
+      await tester.pumpAndSettle();
+
+      expect(tester.getRect(photo).width, greaterThan(before * 1.5));
+      expectMarkerOnPoint();
+    });
+  }
 }

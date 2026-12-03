@@ -86,8 +86,8 @@ Future<void> _seedBoards(WidgetTester tester, TestHarness harness, bool polish) 
   await boards.insertBoard(name: polish ? 'Garaż' : 'Garage');
   final circuits = polish
       ? [
-          ('Oświetlenie salon', 'Lampy, kinkiety'),
-          ('Kuchnia gniazdka', 'Lodówka, czajnik'),
+          ('Oświetlenie salonu', 'Lampy, kinkiety'),
+          ('Gniazdka w kuchni', 'Lodówka, czajnik'),
           ('Ogród', 'Pompa, oświetlenie ścieżki'),
           ('Łazienka', 'Pralka, suszarka'),
         ]
@@ -227,7 +227,7 @@ void main() {
       await _shot(tester, '${code}_12_boards');
       await tester.tap(find.text(polish ? 'Dom – parter' : 'House – ground floor'));
       await _shot(tester, '${code}_13_board');
-      await tester.tap(find.text(polish ? 'Kuchnia gniazdka' : 'Kitchen sockets'));
+      await tester.tap(find.text(polish ? 'Gniazdka w kuchni' : 'Kitchen sockets'));
       await tester.pump(const Duration(milliseconds: 300));
       await _shot(tester, '${code}_14_board_selected');
       await tester.tap(find.byType(BackButton));

@@ -1,5 +1,6 @@
-// One switchboard: the zoomable photo with numbered markers above the list of circuits. Tapping a row or
-// marker selects the circuit; "Mark on photo" switches to placement mode where the next photo tap sets it.
+// One switchboard: the zoomable photo with numbered markers above (or, in landscape, beside) the list of
+// circuits. Tapping a row or marker selects the circuit; "Mark on photo" switches to placement mode where
+// the next photo tap sets its position.
 
 import 'dart:math' as math;
 
@@ -37,7 +38,11 @@ class BoardScreen extends ConsumerStatefulWidget {
 }
 
 class _BoardScreenState extends ConsumerState<BoardScreen> {
+  static const double _estimatedRowExtent = 72;
+
   final Map<int, GlobalKey> _rowKeys = {};
+  final ScrollController _listScroll = ScrollController();
+  List<Circuit> _circuits = const [];
   int? _selectedId;
   int? _placingId;
   bool _revealedHighlight = false;
@@ -48,14 +53,28 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
     _selectedId = widget.highlightCircuitId;
   }
 
+  @override
+  void dispose() {
+    _listScroll.dispose();
+    super.dispose();
+  }
+
   GlobalKey _rowKey(int id) => _rowKeys.putIfAbsent(id, GlobalKey.new);
 
-  void _reveal(int id) {
+  void _reveal(int id, {bool retry = true}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final rowContext = _rowKeys[id]?.currentContext;
       if (rowContext != null && rowContext.mounted) {
         Scrollable.ensureVisible(rowContext, duration: const Duration(milliseconds: 200), alignment: 0.3);
+        return;
       }
+      final index = _circuits.indexWhere((c) => c.id == id);
+      if (!retry || index < 0 || !_listScroll.hasClients) return;
+      final scale = MediaQuery.textScalerOf(context).scale(1);
+      final position = _listScroll.position;
+      _listScroll.jumpTo((index * _estimatedRowExtent * scale).clamp(0.0, position.maxScrollExtent));
+      _reveal(id, retry: false);
     });
   }
 
@@ -84,8 +103,16 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
 
   Future<void> _addCircuit(bool hasPhoto) async {
     final navigator = Navigator.of(context);
-    final repository = ref.read(boardsRepositoryProvider);
-    final number = await repository.nextCircuitNumber(widget.boardId);
+    final messenger = ScaffoldMessenger.of(context);
+    final message = context.l10n.loadFailed;
+    final int number;
+    try {
+      number = await ref.read(boardsRepositoryProvider).nextCircuitNumber(widget.boardId);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+      return;
+    }
+    if (!mounted) return;
     final id = await navigator.push(
       CircuitFormScreen.route(boardId: widget.boardId, suggestedNumber: number),
     );
@@ -112,6 +139,11 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         if (!await confirmDelete(context, circuit.name)) return;
         try {
           await ref.read(boardsRepositoryProvider).deleteCircuit(circuit.id);
+          if (!mounted) return;
+          setState(() {
+            if (_placingId == circuit.id) _placingId = null;
+            if (_selectedId == circuit.id) _selectedId = null;
+          });
         } catch (_) {
           messenger.showSnackBar(SnackBar(content: Text(message)));
         }
@@ -157,6 +189,8 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
       );
     }
     final list = circuits.value ?? const <Circuit>[];
+    _circuits = list;
+    final placing = list.where((c) => c.id == _placingId).firstOrNull;
     final photoPath = current.photoPath;
     final hasPhoto = photoPath != null;
     final highlight = widget.highlightCircuitId;
@@ -170,6 +204,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
       hasPhoto: hasPhoto,
       selectedId: _selectedId,
       rowKey: _rowKey,
+      controller: _listScroll,
       onTap: (circuit) => _select(circuit.id),
       onAction: _onCircuitAction,
       onAddPhoto: () => _onBoardAction(current, _BoardAction.edit),
@@ -189,7 +224,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
           ),
         ],
       ),
-      floatingActionButton: _placingId == null
+      floatingActionButton: placing == null
           ? FloatingActionButton.extended(
               heroTag: 'circuits-add',
               onPressed: () => _addCircuit(hasPhoto),
@@ -203,34 +238,46 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
             ? circuitList
             : LayoutBuilder(
                 builder: (context, constraints) {
-                  final photoHeight = math.max(constraints.maxHeight * 0.5, AppSpacing.detailPhotoHeight);
-                  return Column(
+                  final viewer = Stack(
                     children: [
-                      SizedBox(
-                        height: math.min(photoHeight, constraints.maxHeight),
-                        child: Stack(
-                          children: [
-                            Positioned.fill(
-                              child: ColoredBox(
-                                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                                child: BoardPhotoViewer(
-                                  file: ref.watch(photoStorageProvider).resolve(photoPath),
-                                  imageSize: _storedSize(current),
-                                  circuits: list,
-                                  highlightedId: _selectedId,
-                                  onMarkerTap: (circuit) => _select(circuit.id),
-                                  onPhotoTap: _onPhotoTap,
-                                ),
-                              ),
-                            ),
-                            if (_placingId != null)
-                              _PlacementBanner(
-                                number: list.where((c) => c.id == _placingId).firstOrNull?.number,
-                                onCancel: () => setState(() => _placingId = null),
-                              ),
-                          ],
+                      Positioned.fill(
+                        child: ColoredBox(
+                          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                          child: BoardPhotoViewer(
+                            file: ref.watch(photoStorageProvider).resolve(photoPath),
+                            imageSize: _storedSize(current),
+                            circuits: list,
+                            highlightedId: _selectedId,
+                            placing: placing != null,
+                            onMarkerTap: (circuit) => _select(circuit.id),
+                            onPhotoTap: _onPhotoTap,
+                          ),
                         ),
                       ),
+                      if (placing != null)
+                        _PlacementBanner(
+                          number: placing.number,
+                          onCancel: () => setState(() => _placingId = null),
+                        ),
+                    ],
+                  );
+                  if (constraints.maxWidth > constraints.maxHeight * 1.2) {
+                    return Row(
+                      children: [
+                        Expanded(flex: 3, child: viewer),
+                        const VerticalDivider(width: 1),
+                        Expanded(flex: 2, child: circuitList),
+                      ],
+                    );
+                  }
+                  final height = constraints.maxHeight;
+                  final photoHeight = math.min(
+                    math.max(height * 0.5, AppSpacing.detailPhotoHeight),
+                    height * 0.6,
+                  );
+                  return Column(
+                    children: [
+                      SizedBox(height: photoHeight, child: viewer),
                       const Divider(),
                       Expanded(child: circuitList),
                     ],
@@ -253,7 +300,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
 class _PlacementBanner extends StatelessWidget {
   const _PlacementBanner({required this.number, required this.onCancel});
 
-  final int? number;
+  final int number;
   final VoidCallback onCancel;
 
   @override
@@ -275,7 +322,7 @@ class _PlacementBanner extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  l10n.circuitPlacingHint(number ?? 0),
+                  l10n.circuitPlacingHint(number),
                   style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onInverseSurface),
                 ),
               ),
@@ -298,6 +345,7 @@ class _CircuitList extends StatelessWidget {
     required this.hasPhoto,
     required this.selectedId,
     required this.rowKey,
+    required this.controller,
     required this.onTap,
     required this.onAction,
     required this.onAddPhoto,
@@ -307,6 +355,7 @@ class _CircuitList extends StatelessWidget {
   final bool hasPhoto;
   final int? selectedId;
   final GlobalKey Function(int id) rowKey;
+  final ScrollController controller;
   final ValueChanged<Circuit> onTap;
   final void Function(Circuit circuit, _CircuitAction action) onAction;
   final VoidCallback onAddPhoto;
@@ -346,6 +395,7 @@ class _CircuitList extends StatelessWidget {
 
     if (circuits.isEmpty) {
       return ListView(
+        controller: controller,
         padding: const EdgeInsets.only(bottom: AppSpacing.listBottomInset),
         children: [
           ?noPhotoHint,
@@ -354,40 +404,39 @@ class _CircuitList extends StatelessWidget {
       );
     }
 
-    return SingleChildScrollView(
+    final offset = noPhotoHint == null ? 0 : 1;
+    return ListView.separated(
+      controller: controller,
       padding: const EdgeInsets.only(bottom: AppSpacing.listBottomInset),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ?noPhotoHint,
-          for (final circuit in circuits) ...[
-            ListTile(
-              key: rowKey(circuit.id),
-              selected: circuit.id == selectedId,
-              selectedTileColor: theme.colorScheme.primaryContainer,
-              selectedColor: theme.colorScheme.onPrimaryContainer,
-              onTap: () => onTap(circuit),
-              leading: CircuitMarker(number: circuit.number, highlighted: circuit.id == selectedId),
-              title: Text(circuit.name),
-              subtitle: _subtitle(context, circuit, styles),
-              trailing: PopupMenuButton<_CircuitAction>(
-                tooltip: l10n.actionMore,
-                onSelected: (action) => onAction(circuit, action),
-                itemBuilder: (_) => [
-                  PopupMenuItem(value: _CircuitAction.edit, child: Text(l10n.actionEdit)),
-                  if (hasPhoto)
-                    PopupMenuItem(
-                      value: _CircuitAction.place,
-                      child: Text(circuit.x == null ? l10n.circuitPlace : l10n.circuitMove),
-                    ),
-                  PopupMenuItem(value: _CircuitAction.delete, child: Text(l10n.actionDelete)),
-                ],
-              ),
-            ),
-            const Divider(),
-          ],
-        ],
-      ),
+      itemCount: circuits.length + offset,
+      separatorBuilder: (_, index) => index < offset ? const SizedBox.shrink() : const Divider(),
+      itemBuilder: (context, index) {
+        if (index < offset) return noPhotoHint!;
+        final circuit = circuits[index - offset];
+        return ListTile(
+          key: rowKey(circuit.id),
+          selected: circuit.id == selectedId,
+          selectedTileColor: theme.colorScheme.primaryContainer,
+          selectedColor: theme.colorScheme.onPrimaryContainer,
+          onTap: () => onTap(circuit),
+          leading: CircuitMarker(number: circuit.number, highlighted: circuit.id == selectedId),
+          title: Text(circuit.name),
+          subtitle: _subtitle(context, circuit, styles),
+          trailing: PopupMenuButton<_CircuitAction>(
+            tooltip: l10n.actionMore,
+            onSelected: (action) => onAction(circuit, action),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: _CircuitAction.edit, child: Text(l10n.actionEdit)),
+              if (hasPhoto)
+                PopupMenuItem(
+                  value: _CircuitAction.place,
+                  child: Text(circuit.x == null ? l10n.circuitPlace : l10n.circuitMove),
+                ),
+              PopupMenuItem(value: _CircuitAction.delete, child: Text(l10n.actionDelete)),
+            ],
+          ),
+        );
+      },
     );
   }
 

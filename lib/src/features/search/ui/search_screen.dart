@@ -9,6 +9,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/search/fold_for_search.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/stored_photo.dart';
 import '../../circuits/ui/board_screen.dart';
 import '../../circuits/ui/widgets/board_photo_viewer.dart';
 import '../../items/domain/item_overview.dart';
@@ -95,14 +96,24 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     final items = ref.watch(itemSearchProvider(widget.query));
     final loans = ref.watch(loanSearchProvider(widget.query));
     final circuits = ref.watch(circuitSearchProvider(widget.query));
-    if (items.hasError || loans.hasError || circuits.hasError) {
+    final boards = ref.watch(boardSearchProvider(widget.query));
+    if (items.hasError || loans.hasError || circuits.hasError || boards.hasError) {
       return Center(child: Text(l10n.loadFailed));
     }
-    final ready = items.hasValue && loans.hasValue && circuits.hasValue;
-    final hits = ready ? _Hits(items.requireValue, loans.requireValue, circuits.requireValue) : _last;
+    final ready = items.hasValue && loans.hasValue && circuits.hasValue && boards.hasValue;
+    final hits = ready
+        ? _Hits(
+            widget.query,
+            items.requireValue,
+            loans.requireValue,
+            boards.requireValue,
+            circuits.requireValue,
+          )
+        : _last;
     if (hits == null) return const Center(child: CircularProgressIndicator());
     _last = hits;
     if (hits.isEmpty) {
+      if (hits.query != widget.query) return const Center(child: CircularProgressIndicator());
       return EmptyState(icon: Icons.search_off, message: l10n.searchNoResults(widget.rawQuery));
     }
 
@@ -127,8 +138,19 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
           for (final loan in hits.loans)
             LoanTile(loan: loan, onTap: () => Navigator.of(context).push(LoanDetailScreen.route(loan.id))),
         ],
+        if (hits.boards.isNotEmpty || hits.circuits.isNotEmpty) header(l10n.tabCircuits),
+        for (final board in hits.boards)
+          ListTile(
+            leading: StoredPhoto(
+              relativePath: board.photoPath,
+              placeholderIcon: Icons.electrical_services_outlined,
+              size: AppSpacing.thumbnail,
+            ),
+            title: Text(board.name),
+            subtitle: Text(l10n.searchBoardHit),
+            onTap: () => Navigator.of(context).push(BoardScreen.route(board.id)),
+          ),
         if (hits.circuits.isNotEmpty) ...[
-          header(l10n.tabCircuits),
           for (final hit in hits.circuits)
             ListTile(
               leading: CircuitMarker(number: hit.circuit.number, highlighted: false),
@@ -151,11 +173,13 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
 }
 
 class _Hits {
-  const _Hits(this.items, this.loans, this.circuits);
+  const _Hits(this.query, this.items, this.loans, this.boards, this.circuits);
 
+  final String query;
   final List<ItemOverview> items;
   final List<Loan> loans;
+  final List<Board> boards;
   final List<CircuitHit> circuits;
 
-  bool get isEmpty => items.isEmpty && loans.isEmpty && circuits.isEmpty;
+  bool get isEmpty => items.isEmpty && loans.isEmpty && boards.isEmpty && circuits.isEmpty;
 }

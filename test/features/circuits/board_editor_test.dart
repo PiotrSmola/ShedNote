@@ -8,6 +8,7 @@ import 'package:shednote/src/core/database/app_database.dart';
 import 'package:shednote/src/core/photos/image_size_reader.dart';
 import 'package:shednote/src/core/photos/photo_change.dart';
 import 'package:shednote/src/core/photos/photo_storage.dart';
+import 'package:shednote/src/core/storage/app_storage.dart';
 import 'package:shednote/src/features/circuits/application/board_editor.dart';
 import 'package:shednote/src/features/circuits/data/boards_repository.dart';
 import 'package:shednote/src/features/circuits/domain/circuit_drafts.dart';
@@ -21,9 +22,23 @@ class _FixedSizeReader implements ImageSizeReader {
   Future<Size?> read(File file) async => size;
 }
 
+class _FailingBoardsRepository extends BoardsRepository {
+  _FailingBoardsRepository(super.db) : super(clock: DateTime.now);
+
+  @override
+  Future<void> updateBoard(
+    int id, {
+    required String name,
+    required String? photoPath,
+    required Size? photoSize,
+    required bool photoChanged,
+  }) => Future.error(StateError('write failed'));
+}
+
 void main() {
   late AppDatabase db;
   late BoardsRepository boards;
+  late AppStorage storage;
   late PhotoStorage photos;
   late BoardEditor editor;
   late _FixedSizeReader sizes;
@@ -32,7 +47,8 @@ void main() {
   setUp(() {
     db = createTestDatabase();
     boards = BoardsRepository(db, clock: () => DateTime(2026, 5, 10));
-    photos = PhotoStorage(createTestStorage());
+    storage = createTestStorage();
+    photos = PhotoStorage(storage);
     sizes = _FixedSizeReader();
     editor = BoardEditor(boards, photos, sizes);
     sources = Directory.systemTemp.createTempSync('shednote_sources_');
@@ -89,5 +105,21 @@ void main() {
     await editor.delete(id);
     expect(await boards.findBoard(id), isNull);
     expect(photos.resolve(path).existsSync(), isFalse);
+  });
+
+  test('a failed update removes the new file and keeps the old photo', () async {
+    final id = await editor.save(BoardDraft(name: 'Dom', photo: ReplacePhoto(source('a.jpg'))));
+    final first = (await boards.findBoard(id))!.photoPath!;
+    final failing = BoardEditor(_FailingBoardsRepository(db), photos, sizes);
+
+    await expectLater(
+      failing.save(
+        BoardDraft(name: 'Dom', photo: ReplacePhoto(source('b.jpg'))),
+        id: id,
+      ),
+      throwsStateError,
+    );
+    expect(photos.resolve(first).existsSync(), isTrue);
+    expect(storage.photosDirectory.listSync().map((f) => f.uri.pathSegments.last), [first.split('/').last]);
   });
 }

@@ -150,7 +150,6 @@ Code is organised by feature: `items`, `loans`, `circuits`, `search`, `settings`
 
 Considered for later: QR labels on boxes, warranty/purchase fields, due-date notifications.
 
-
 Multiple users or devices, sync, cloud, notifications, contacts access, tags or nested categories,
 quantities, iOS build.
 
@@ -169,4 +168,4 @@ Kept up to date while working, so the remaining work is always written down.
   in light and dark
 - [ ] Stage 5: backup export/import with safe ZIP handling; app icon; R8 release build; release workflow
   on tag `v*` publishing a pre-release with the APK; README with screenshots; tag `v0.9.0-beta.1`
-- [ ] Wrap-up: remove worktrees, stop Gradle daemons, unsubscribe from PRs, final summary for the user
+- [ ] Release housekeeping: delete merged branches

@@ -47,7 +47,7 @@ class BoardEditor {
         savedId = id;
       }
     } catch (_) {
-      await _photos.delete(imported);
+      await _deleteQuietly(imported);
       rethrow;
     }
 

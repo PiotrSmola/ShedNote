@@ -17,6 +17,7 @@ class BoardPhotoViewer extends StatefulWidget {
     required this.imageSize,
     required this.circuits,
     required this.highlightedId,
+    this.placing = false,
     required this.onMarkerTap,
     required this.onPhotoTap,
   });
@@ -25,6 +26,7 @@ class BoardPhotoViewer extends StatefulWidget {
   final Size? imageSize;
   final List<Circuit> circuits;
   final int? highlightedId;
+  final bool placing;
   final ValueChanged<Circuit> onMarkerTap;
   final ValueChanged<Offset> onPhotoTap;
 
@@ -39,6 +41,7 @@ class _BoardPhotoViewerState extends State<BoardPhotoViewer> {
   ImageStream? _stream;
   ImageStreamListener? _listener;
   Size? _resolvedSize;
+  bool _failed = false;
 
   @override
   void didChangeDependencies() {
@@ -52,6 +55,7 @@ class _BoardPhotoViewerState extends State<BoardPhotoViewer> {
     if (oldWidget.file.path != widget.file.path) {
       _transform.value = Matrix4.identity();
       _resolvedSize = null;
+      _failed = false;
       _resolveSize();
     }
   }
@@ -87,34 +91,61 @@ class _BoardPhotoViewerState extends State<BoardPhotoViewer> {
   @override
   Widget build(BuildContext context) {
     final imageSize = widget.imageSize ?? _resolvedSize;
+    const margin = AppSpacing.touchTarget / 2;
     return LayoutBuilder(
       builder: (context, constraints) {
+        if (_failed) return const _BrokenPhoto();
         if (imageSize == null) return const Center(child: CircularProgressIndicator());
-        final displayed = fitContain(imageSize, constraints.biggest);
+        final box = Size(
+          (constraints.maxWidth - margin * 2).clamp(0.0, double.infinity),
+          (constraints.maxHeight - margin * 2).clamp(0.0, double.infinity),
+        );
+        final displayed = fitContain(imageSize, box);
         return ClipRect(
           child: InteractiveViewer(
             transformationController: _transform,
             maxScale: _maxScale,
             child: Center(
-              child: SizedBox.fromSize(
-                size: displayed,
+              child: SizedBox(
+                width: displayed.width + margin * 2,
+                height: displayed.height + margin * 2,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTapUp: (details) =>
-                      widget.onPhotoTap(normalisedFromLocal(details.localPosition, displayed)),
+                  onTapUp: (details) => widget.onPhotoTap(
+                    normalisedFromLocal(details.localPosition - const Offset(margin, margin), displayed),
+                  ),
                   child: Stack(
-                    clipBehavior: Clip.none,
                     children: [
-                      Positioned.fill(child: Image.file(widget.file, fit: BoxFit.fill)),
-                      for (final circuit in widget.circuits)
-                        if (circuit.x != null && circuit.y != null)
-                          _PositionedMarker(
-                            circuit: circuit,
-                            center: localFromNormalised(Offset(circuit.x!, circuit.y!), displayed),
-                            highlighted: circuit.id == widget.highlightedId,
-                            transform: _transform,
-                            onTap: () => widget.onMarkerTap(circuit),
-                          ),
+                      Positioned(
+                        left: margin,
+                        top: margin,
+                        width: displayed.width,
+                        height: displayed.height,
+                        child: Image.file(
+                          widget.file,
+                          fit: BoxFit.fill,
+                          errorBuilder: (context, error, stackTrace) => const _BrokenPhoto(),
+                        ),
+                      ),
+                      IgnorePointer(
+                        ignoring: widget.placing,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            for (final circuit in widget.circuits)
+                              if (circuit.x != null && circuit.y != null)
+                                _PositionedMarker(
+                                  circuit: circuit,
+                                  center:
+                                      localFromNormalised(Offset(circuit.x!, circuit.y!), displayed) +
+                                      const Offset(margin, margin),
+                                  highlighted: circuit.id == widget.highlightedId,
+                                  transform: _transform,
+                                  onTap: () => widget.onMarkerTap(circuit),
+                                ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -125,6 +156,14 @@ class _BoardPhotoViewerState extends State<BoardPhotoViewer> {
       },
     );
   }
+}
+
+class _BrokenPhoto extends StatelessWidget {
+  const _BrokenPhoto();
+
+  @override
+  Widget build(BuildContext context) =>
+      Center(child: Icon(Icons.broken_image_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant));
 }
 
 class _PositionedMarker extends StatelessWidget {

@@ -23,3 +23,7 @@ final loanSearchProvider = StreamProvider.autoDispose.family<List<Loan>, String>
 final circuitSearchProvider = StreamProvider.autoDispose.family<List<CircuitHit>, String>(
   (ref, query) => ref.watch(searchRepositoryProvider).watchCircuits(query),
 );
+
+final boardSearchProvider = StreamProvider.autoDispose.family<List<Board>, String>(
+  (ref, query) => ref.watch(searchRepositoryProvider).watchBoards(query),
+);

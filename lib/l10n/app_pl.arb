@@ -95,8 +95,8 @@
   "reminderMessage": "Cześć {person}! Przypominam o: {item} – pożyczone {date}. Daj znać, kiedy możesz oddać.",
   "reminderMessageWithDue": "Cześć {person}! Przypominam o: {item} – pożyczone {date}, termin zwrotu: {due}. Daj znać, kiedy możesz oddać.",
   "reminderMessageOverdue": "Cześć {person}! Przypominam o: {item} – pożyczone {date}, termin zwrotu minął {due}. Daj znać, kiedy możesz oddać.",
-  "searchHint": "Szukaj rzeczy, miejsc, osób",
-  "searchPrompt": "Wpisz nazwę, miejsce lub osobę.",
+  "searchHint": "Szukaj rzeczy, osób, obwodów",
+  "searchPrompt": "Wpisz nazwę, miejsce, osobę, pomieszczenie lub urządzenie.",
   "searchNoResults": "Nic nie znaleziono dla „{query}”.",
   "boardsEmpty": "Nie masz jeszcze rozdzielnic. Dodaj zdjęcie skrzynki z bezpiecznikami i zapisz, co zasila każdy obwód.",
   "boardsAdd": "Dodaj rozdzielnicę",
@@ -127,5 +127,6 @@
   "circuitMove": "Przesuń znacznik",
   "circuitPlacingHint": "Dotknij zdjęcia w miejscu bezpiecznika {number}.",
   "circuitMarkerLabel": "Bezpiecznik {number}: {name}",
-  "searchCircuitOn": "Bezpiecznik {number} · {board}"
+  "searchCircuitOn": "Bezpiecznik {number} · {board}",
+  "searchBoardHit": "Rozdzielnica"
 }
