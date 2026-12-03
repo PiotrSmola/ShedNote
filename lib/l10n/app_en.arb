@@ -61,7 +61,6 @@
     }
   },
   "saveFailed": "Could not save. Please try again.",
-  "circuitsComingSoon": "Switchboards will appear here.",
   "settingsTitle": "Settings",
   "settingsLanguage": "Language",
   "languageSystem": "System",
@@ -217,6 +216,70 @@
   "@searchNoResults": {
     "placeholders": {
       "query": {
+        "type": "String"
+      }
+    }
+  },
+  "boardsEmpty": "No switchboards yet. Add a photo of your fuse box and note what each breaker powers.",
+  "boardsAdd": "Add switchboard",
+  "boardsAddFirst": "Add first switchboard",
+  "boardCircuitCount": "{count, plural, =0{No circuits yet} =1{1 circuit} other{{count} circuits}}",
+  "@boardCircuitCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardNew": "New switchboard",
+  "boardEdit": "Edit switchboard",
+  "boardNameLabel": "Name",
+  "boardNameHint": "e.g. Garage, House – ground floor",
+  "boardNameRequired": "Enter a name for the switchboard.",
+  "boardPhotoResetsMarkers": "A new photo removes the marker positions. The circuits themselves stay.",
+  "boardNotFound": "This switchboard no longer exists.",
+  "boardNoPhoto": "Add a photo of the switchboard to mark where each circuit is.",
+  "boardAddPhoto": "Add photo",
+  "circuitsEmpty": "No circuits yet. Add the first breaker.",
+  "circuitAdd": "Add circuit",
+  "circuitNew": "New circuit",
+  "circuitEdit": "Edit circuit",
+  "circuitNumberLabel": "Breaker number",
+  "circuitNumberInvalid": "Enter a number from 1 to 999.",
+  "circuitNameLabel": "Name",
+  "circuitNameHint": "e.g. Kitchen sockets",
+  "circuitNameRequired": "Enter a name for the circuit.",
+  "circuitFeedsLabel": "What it powers",
+  "circuitFeedsHint": "e.g. fridge, kettle, garden pump",
+  "circuitNotPlaced": "Not marked on the photo",
+  "circuitPlace": "Mark on photo",
+  "circuitMove": "Move marker",
+  "circuitPlacingHint": "Tap the photo where breaker {number} is.",
+  "@circuitPlacingHint": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "circuitMarkerLabel": "Breaker {number}: {name}",
+  "@circuitMarkerLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchCircuitOn": "Breaker {number} · {board}",
+  "@searchCircuitOn": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "board": {
         "type": "String"
       }
     }

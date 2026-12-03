@@ -4,7 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/l10n.dart';
-import '../core/widgets/empty_state.dart';
+import '../features/circuits/ui/circuits_tab.dart';
 import '../features/items/ui/items_tab.dart';
 import '../features/loans/ui/loans_tab.dart';
 import '../features/search/ui/search_screen.dart';
@@ -41,14 +41,7 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ],
       ),
-      body: IndexedStack(
-        index: _index,
-        children: [
-          const ItemsTab(),
-          const LoansTab(),
-          EmptyState(icon: Icons.electrical_services_outlined, message: l10n.circuitsComingSoon),
-        ],
-      ),
+      body: IndexedStack(index: _index, children: const [ItemsTab(), LoansTab(), CircuitsTab()]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (index) => setState(() => _index = index),
