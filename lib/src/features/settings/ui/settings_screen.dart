@@ -52,7 +52,10 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
           const Divider(),
           header(l10n.settingsAbout),
-          ListTile(title: Text(l10n.appTitle), subtitle: Text(l10n.settingsVersion(version))),
+          ListTile(
+            title: Text(l10n.appTitle),
+            subtitle: version.isEmpty ? null : Text(l10n.settingsVersion(version)),
+          ),
           ListTile(
             title: Text(l10n.settingsLicenses),
             trailing: const Icon(Icons.chevron_right),

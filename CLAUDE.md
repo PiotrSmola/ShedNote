@@ -23,8 +23,11 @@ stop and ask instead of silently diverging.
 
   `lib/src/core/` holds infrastructure shared by all features (database, storage, photos, search, theme,
   l10n, generic widgets) and never imports from `features/`. `lib/src/app/` composes features (root widget,
-  navigation shell). A feature may use another feature's `application` providers and `ui` routes, never
-  its `data` layer directly.
+  navigation shell). A feature may use another feature's `domain` models, `application` providers and `ui`
+  widgets/routes, never its `data` layer. Dependencies between features are one-directional
+  (`loans → items`, `search → items, loans, circuits`); when a feature must show something from a feature
+  that depends on it, it exposes an extension point provider (e.g. `itemDetailSectionsProvider`) that
+  `lib/src/app/feature_overrides.dart` fills in.
 - Widgets never touch `AppDatabase` or the file system; they go through providers. Use cases that span the
   database and files (photos, backup) live in `application/`.
 - Material comes from `package:material_ui/material_ui.dart` (the framework's `flutter/material.dart` is
@@ -65,6 +68,8 @@ flutter test
 - Go back in widget tests with `tester.tap(find.byType(BackButton))`; `tester.pageBack()` looks for the
   framework's deprecated Material types and fails. Run tests with `--timeout 60s` so a failing widget test
   cannot hang the run.
+- Visual check: `SCREENSHOTS=1 flutter test test/screenshots` clicks through the main scenarios and writes
+  phone-sized PNGs (PL/EN, 200% text) to `build/screenshots/`; look at them after UI changes.
 - Run long commands with a timeout (≤ 5 min) and check background jobs before they exceed 5 minutes.
 
 ## Git
