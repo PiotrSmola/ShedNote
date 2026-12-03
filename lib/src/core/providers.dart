@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'database/app_database.dart';
 import 'photos/photo_cleanup.dart';
+import 'photos/photo_cropper.dart';
 import 'photos/photo_picker.dart';
 import 'photos/photo_storage.dart';
 import 'storage/app_storage.dart';
@@ -27,6 +28,8 @@ final databaseProvider = Provider<AppDatabase>((ref) {
 final photoStorageProvider = Provider<PhotoStorage>((ref) => PhotoStorage(ref.watch(appStorageProvider)));
 
 final photoPickerProvider = Provider<PhotoPicker>((ref) => ImagePickerPhotoPicker());
+
+final photoCropperProvider = Provider<PhotoCropper>((ref) => ImageCropperPhotoCropper());
 
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 

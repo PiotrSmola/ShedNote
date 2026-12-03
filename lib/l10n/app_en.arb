@@ -49,6 +49,8 @@
   "photoLabel": "Photo (optional)",
   "photoTake": "Take photo",
   "photoChoose": "Choose from gallery",
+  "photoCrop": "Crop or rotate",
+  "photoCropTitle": "Crop and rotate",
   "photoRemove": "Remove photo",
   "photoPickFailed": "Could not open the camera or gallery.",
   "photoSaveFailed": "Could not save the photo.",

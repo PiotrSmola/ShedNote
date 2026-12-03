@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shednote/src/app/app.dart';
 import 'package:shednote/src/app/feature_overrides.dart';
 import 'package:shednote/src/core/database/app_database.dart';
+import 'package:shednote/src/core/photos/photo_cropper.dart';
 import 'package:shednote/src/core/photos/photo_picker.dart';
 import 'package:shednote/src/core/providers.dart';
 import 'package:shednote/src/core/sharing/text_sharer.dart';
@@ -38,9 +39,24 @@ AppStorage createTestStorage() {
 
 class FakePhotoPicker implements PhotoPicker {
   String? nextPath;
+  Object? error;
 
   @override
-  Future<String?> pick(PhotoSource source) async => nextPath;
+  Future<String?> pick(PhotoSource source) async {
+    if (error case final error?) throw error;
+    return nextPath;
+  }
+}
+
+class FakePhotoCropper implements PhotoCropper {
+  final List<String> requests = [];
+  String? Function(String sourcePath) result = (sourcePath) => sourcePath;
+
+  @override
+  Future<String?> crop(String sourcePath, CropAppearance style) async {
+    requests.add(sourcePath);
+    return result(sourcePath);
+  }
 }
 
 class FakeTextSharer implements TextSharer {
@@ -57,6 +73,7 @@ class TestHarness {
   final AppStorage storage;
   final SharedPreferences preferences;
   final FakePhotoPicker picker = FakePhotoPicker();
+  final FakePhotoCropper cropper = FakePhotoCropper();
   final FakeTextSharer sharer = FakeTextSharer();
   DateTime now = DateTime(2026, 5, 10, 12);
 
@@ -76,6 +93,7 @@ class TestHarness {
     appStorageProvider.overrideWithValue(storage),
     sharedPreferencesProvider.overrideWithValue(preferences),
     photoPickerProvider.overrideWithValue(picker),
+    photoCropperProvider.overrideWithValue(cropper),
     clockProvider.overrideWithValue(() => now),
     textSharerProvider.overrideWithValue(sharer),
     ...featureOverrides,

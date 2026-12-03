@@ -35,6 +35,8 @@
   "photoLabel": "Zdjęcie (opcjonalnie)",
   "photoTake": "Zrób zdjęcie",
   "photoChoose": "Wybierz z galerii",
+  "photoCrop": "Przytnij lub obróć",
+  "photoCropTitle": "Przytnij i obróć",
   "photoRemove": "Usuń zdjęcie",
   "photoPickFailed": "Nie udało się otworzyć aparatu ani galerii.",
   "photoSaveFailed": "Nie udało się zapisać zdjęcia.",
