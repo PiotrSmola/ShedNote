@@ -12,8 +12,24 @@ stop and ask instead of silently diverging.
 
 ## Code
 
-- Feature-first layout: `lib/src/features/<feature>/` (`data/`, `ui/`, providers next to the feature),
-  shared code in `lib/src/core/`. Features may import `core`, not each other's `ui/`.
+- Feature-first layout with layers inside each feature:
+
+  | Layer | Path | Holds | May depend on |
+  |---|---|---|---|
+  | domain | `features/<f>/domain/` | plain models and drafts, pure rules | `core` |
+  | data | `features/<f>/data/` | repositories over drift; the only place with queries | domain, `core` |
+  | application | `features/<f>/application/` | Riverpod providers and use-case classes (editors) | data, domain, `core` |
+  | ui | `features/<f>/ui/` | screens and widgets | application, domain, `core` |
+
+  `lib/src/core/` holds infrastructure shared by all features (database, storage, photos, search, theme,
+  l10n, generic widgets) and never imports from `features/`. `lib/src/app/` composes features (root widget,
+  navigation shell). A feature may use another feature's `application` providers and `ui` routes, never
+  its `data` layer directly.
+- Widgets never touch `AppDatabase` or the file system; they go through providers. Use cases that span the
+  database and files (photos, backup) live in `application/`.
+- Material comes from `package:material_ui/material_ui.dart` (the framework's `flutter/material.dart` is
+  deprecated in this Flutter version). Localisation delegates come from `ShedNoteApp.localizationsDelegates`.
+- Screens expose a `static Route<…> route(...)` factory; navigation uses `Navigator` with these routes.
 - **Comments: exactly one header comment block at the top of each hand-written Dart file** explaining what the
   file is for. No other comments (no inline, no TODOs, no doc comments on members). Generated files
   (`*.g.dart`, `lib/l10n/gen/`) are exempt.
@@ -31,13 +47,25 @@ stop and ask instead of silently diverging.
 ## Quality gate (must pass before every commit)
 
 ```bash
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
+dart format lib test
 flutter analyze
 flutter test
 ```
 
+- While working, run only the tests of the changed code and of the code that depends on it
+  (e.g. `flutter test test/features/items test/core/database_constraints_test.dart`); the full suite runs in
+  CI on every PR. Reviews likewise cover the changed files and their direct dependents, not the whole repo.
 - New logic needs unit tests; new screens need at least one widget test.
-- `flutter analyze` must report zero issues.
+- `flutter analyze` must report zero issues; code is formatted with the project's `page_width: 110`.
+- Tests use `test/helpers/test_app.dart` (in-memory database, temporary storage, fake photo picker).
+- Inside `testWidgets` never perform real async I/O (files, `createTemp`, platform channels) outside
+  `tester.runAsync`; it never completes under fake async and the test hangs.
+- Assertions on futures that throw use `await expectLater(...)`, never a bare `expect(...)`.
+- Go back in widget tests with `tester.tap(find.byType(BackButton))`; `tester.pageBack()` looks for the
+  framework's deprecated Material types and fails. Run tests with `--timeout 60s` so a failing widget test
+  cannot hang the run.
+- Run long commands with a timeout (≤ 5 min) and check background jobs before they exceed 5 minutes.
 
 ## Git
 

@@ -1,0 +1,88 @@
+// Test helpers: an in-memory database, a temporary storage root, a fake photo picker and a ready-made
+// widget harness wired with the same providers and localisations as the real app.
+
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shednote/src/app/app.dart';
+import 'package:shednote/src/core/database/app_database.dart';
+import 'package:shednote/src/core/photos/photo_picker.dart';
+import 'package:shednote/src/core/providers.dart';
+import 'package:shednote/src/core/storage/app_storage.dart';
+import 'package:shednote/src/core/theme/app_theme.dart';
+
+AppDatabase createTestDatabase() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  return AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
+}
+
+AppStorage createTestStorage() {
+  final directory = Directory.systemTemp.createTempSync('shednote_test_');
+  addTearDown(() {
+    if (directory.existsSync()) directory.deleteSync(recursive: true);
+  });
+  final storage = AppStorage(directory);
+  storage.photosDirectory.createSync(recursive: true);
+  return storage;
+}
+
+class FakePhotoPicker implements PhotoPicker {
+  String? nextPath;
+
+  @override
+  Future<String?> pick(PhotoSource source) async => nextPath;
+}
+
+class TestHarness {
+  TestHarness({required this.database, required this.storage, required this.preferences});
+
+  final AppDatabase database;
+  final AppStorage storage;
+  final SharedPreferences preferences;
+  final FakePhotoPicker picker = FakePhotoPicker();
+  DateTime now = DateTime(2026, 5, 10, 12);
+
+  static Future<TestHarness> create({Map<String, Object> preferences = const {}}) async {
+    SharedPreferences.setMockInitialValues(preferences);
+    final harness = TestHarness(
+      database: createTestDatabase(),
+      storage: createTestStorage(),
+      preferences: await SharedPreferences.getInstance(),
+    );
+    addTearDown(harness.database.close);
+    return harness;
+  }
+
+  List<Override> get overrides => [
+    databaseProvider.overrideWithValue(database),
+    appStorageProvider.overrideWithValue(storage),
+    sharedPreferencesProvider.overrideWithValue(preferences),
+    photoPickerProvider.overrideWithValue(picker),
+    clockProvider.overrideWithValue(() => now),
+  ];
+
+  ProviderContainer container() {
+    final container = ProviderContainer(overrides: overrides);
+    addTearDown(container.dispose);
+    return container;
+  }
+
+  Widget app() => ProviderScope(overrides: overrides, child: const ShedNoteApp());
+
+  Widget screen(Widget child, {Locale locale = const Locale('en')}) => ProviderScope(
+    overrides: overrides,
+    child: MaterialApp(
+      theme: buildAppTheme(),
+      locale: locale,
+      supportedLocales: const [Locale('en'), Locale('pl')],
+      localizationsDelegates: ShedNoteApp.localizationsDelegates,
+      home: child,
+    ),
+  );
+}
