@@ -1,0 +1,68 @@
+# ShedNote — rules for contributors and agents
+
+These rules apply to every change, whether written by a person or an agent. The product scope and data model
+live in [docs/PLAN.md](docs/PLAN.md); read it before working on a feature. If a change conflicts with the plan,
+stop and ask instead of silently diverging.
+
+## Scope
+
+- Only build what `docs/PLAN.md` puts in v1. Anything from "Out of scope for v1" needs an explicit decision.
+- No paid services, SDKs or APIs. No network calls at runtime. No analytics, ads or crash reporting.
+- No extra Android permissions beyond what the plan requires (no contacts, no notifications, no storage).
+
+## Code
+
+- Feature-first layout: `lib/src/features/<feature>/` (`data/`, `ui/`, providers next to the feature),
+  shared code in `lib/src/core/`. Features may import `core`, not each other's `ui/`.
+- **Comments: exactly one header comment block at the top of each hand-written Dart file** explaining what the
+  file is for. No other comments (no inline, no TODOs, no doc comments on members). Generated files
+  (`*.g.dart`, `lib/l10n/gen/`) are exempt.
+- All user-visible text goes through `AppLocalizations` with keys present in **both** `app_en.arb` and
+  `app_pl.arb`. No hard-coded UI strings, including semantics labels, snackbars and share messages.
+- Colours, text styles, spacing and radii come from `lib/src/core/theme/`. No raw `Color(0x…)` or ad-hoc
+  `TextStyle` in feature code.
+- State through Riverpod providers; widgets do not talk to the database directly.
+- Every write that touches a searchable column also writes `search_text` using `foldForSearch`.
+- Photo paths in the database are relative to the app documents directory; never store absolute paths.
+- Circuit marker coordinates are normalised to the image (0–1), never to the screen.
+- Database changes: bump `schemaVersion`, add an explicit migration step and a migration test.
+- Prefer small widgets and pure functions that can be unit-tested.
+
+## Quality gate (must pass before every commit)
+
+```bash
+dart run build_runner build --delete-conflicting-outputs
+flutter analyze
+flutter test
+```
+
+- New logic needs unit tests; new screens need at least one widget test.
+- `flutter analyze` must report zero issues.
+
+## Git
+
+- Conventional Commits in English: `feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`, `ci:`.
+- Author: `Piotr Smoła <piotrsmola2002@gmail.com>`.
+- **No AI attribution anywhere**: no `Co-Authored-By` trailers, no mentions of AI tools or assistants in
+  commits, branch names, PR titles/descriptions, code, docs or release notes.
+- Branches: `feat/…`, `fix/…`, `docs/…`, `chore/…`, `ci/…`, one stage or topic per branch.
+- Flow: branch → commits → PR → review against this file → merge into `main`.
+- Never commit secrets: keystores, `key.properties`, `.env`, signing passwords.
+
+## Language
+
+- Code, identifiers, commits, docs and README: English.
+- UI: Polish and English via ARB files.
+
+## Review checklist
+
+Reviewers (people or the `rules-reviewer` agent in `.claude/agents/`) check every PR against:
+
+1. Scope matches `docs/PLAN.md`.
+2. Only one header comment per hand-written Dart file.
+3. No hard-coded UI strings; PL and EN ARB keys in sync.
+4. Theme tokens only; no raw colours or styles in features.
+5. `search_text` maintained on writes; relative photo paths; image-normalised marker coordinates.
+6. Schema changes have migrations and tests.
+7. Quality gate passes.
+8. Commit messages follow Conventional Commits; no AI attribution; no secrets.
