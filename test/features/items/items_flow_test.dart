@@ -1,0 +1,60 @@
+// Widget tests for the items tab: empty state, adding an item, validation and the Polish UI.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../helpers/test_app.dart';
+
+void main() {
+  testWidgets('empty list offers to add the first item', (tester) async {
+    final harness = await TestHarness.create(preferences: {'language': 'english'});
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add your first item'), findsOneWidget);
+    expect(find.text('Items'), findsWidgets);
+  });
+
+  testWidgets('adding an item shows it in the list with its place', (tester) async {
+    final harness = await TestHarness.create(preferences: {'language': 'english'});
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add your first item'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Jigsaw');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Home place'), 'Garage · shelf');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jigsaw'), findsOneWidget);
+    expect(find.text('Garage · shelf'), findsOneWidget);
+
+    await tester.tap(find.text('Jigsaw'));
+    await tester.pumpAndSettle();
+    expect(find.text('In place'), findsOneWidget);
+  });
+
+  testWidgets('saving without required fields shows validation messages', (tester) async {
+    final harness = await TestHarness.create(preferences: {'language': 'english'});
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add your first item'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Enter a name'), findsOneWidget);
+    expect(find.text('Enter where it is kept'), findsOneWidget);
+  });
+
+  testWidgets('Polish language shows Polish labels', (tester) async {
+    final harness = await TestHarness.create(preferences: {'language': 'polish'});
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rzeczy'), findsWidgets);
+    expect(find.text('Dodaj pierwszą rzecz'), findsOneWidget);
+  });
+}
