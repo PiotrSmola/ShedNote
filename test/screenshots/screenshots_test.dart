@@ -10,6 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shednote/src/core/photos/photo_storage.dart';
+import 'package:shednote/src/features/circuits/data/boards_repository.dart';
+import 'package:shednote/src/features/circuits/domain/circuit_drafts.dart';
 import 'package:shednote/src/features/items/data/items_repository.dart';
 import 'package:shednote/src/features/loans/data/loans_repository.dart';
 import 'package:shednote/src/features/loans/domain/loan_draft.dart';
@@ -38,6 +41,73 @@ Future<void> _shot(WidgetTester tester, String name) async {
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     final file = File('build/screenshots/$name.png')..createSync(recursive: true);
     file.writeAsBytesSync(bytes!.buffer.asUint8List());
+  });
+}
+
+Future<String> _drawBoardPhoto(WidgetTester tester, TestHarness harness) async {
+  const size = Size(1600, 1000);
+  final path = await tester.runAsync(() async {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFFB9BBB6));
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(const Rect.fromLTWH(80, 120, 1440, 760), const Radius.circular(24)),
+      Paint()..color = const Color(0xFFE4E4DF),
+    );
+    for (var row = 0; row < 2; row++) {
+      final top = 220.0 + row * 340;
+      canvas.drawRect(Rect.fromLTWH(120, top - 20, 1360, 260), Paint()..color = const Color(0xFF9A9C96));
+      for (var i = 0; i < 12; i++) {
+        final left = 140.0 + i * 112;
+        canvas.drawRect(Rect.fromLTWH(left, top, 96, 220), Paint()..color = const Color(0xFFF7F7F3));
+        canvas.drawRect(
+          Rect.fromLTWH(left + 30, top + 70, 36, 70),
+          Paint()..color = i.isEven ? const Color(0xFF2F3A44) : const Color(0xFF3F6C8C),
+        );
+      }
+    }
+    final image = await recorder.endRecording().toImage(size.width.toInt(), size.height.toInt());
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    final source = File('${harness.storage.rootDirectory.path}/board_source.png')
+      ..writeAsBytesSync(bytes!.buffer.asUint8List());
+    return PhotoStorage(harness.storage).importPhoto(source.path);
+  });
+  return path!;
+}
+
+Future<void> _seedBoards(WidgetTester tester, TestHarness harness, bool polish) async {
+  final boards = BoardsRepository(harness.database, clock: () => harness.now);
+  final photo = await _drawBoardPhoto(tester, harness);
+  final house = await boards.insertBoard(
+    name: polish ? 'Dom – parter' : 'House – ground floor',
+    photoPath: photo,
+    photoSize: const Size(1600, 1000),
+  );
+  await boards.insertBoard(name: polish ? 'Garaż' : 'Garage');
+  final circuits = polish
+      ? [
+          ('Oświetlenie salon', 'Lampy, kinkiety'),
+          ('Kuchnia gniazdka', 'Lodówka, czajnik'),
+          ('Ogród', 'Pompa, oświetlenie ścieżki'),
+          ('Łazienka', 'Pralka, suszarka'),
+        ]
+      : [
+          ('Living room lights', 'Ceiling lamps, wall lights'),
+          ('Kitchen sockets', 'Fridge, kettle'),
+          ('Garden', 'Pump, path lights'),
+          ('Bathroom', 'Washing machine, dryer'),
+        ];
+  const positions = [Offset(0.12, 0.33), Offset(0.26, 0.33), Offset(0.40, 0.67), null];
+  for (var i = 0; i < circuits.length; i++) {
+    await boards.insertCircuit(
+      house,
+      CircuitDraft(number: i + 1, name: circuits[i].$1, feeds: circuits[i].$2, position: positions[i]),
+    );
+  }
+  await tester.runAsync(() async {
+    final file = PhotoStorage(harness.storage).resolve(photo);
+    final element = tester.element(find.byType(Navigator).first);
+    await precacheImage(FileImage(file), element);
   });
 }
 
@@ -149,6 +219,23 @@ void main() {
 
       await tester.tap(find.byTooltip(polish ? 'Ustawienia' : 'Settings'));
       await _shot(tester, '${code}_09_settings');
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      await _seedBoards(tester, harness, polish);
+      await tester.tap(find.text(polish ? 'Obwody' : 'Circuits').last);
+      await _shot(tester, '${code}_12_boards');
+      await tester.tap(find.text(polish ? 'Dom – parter' : 'House – ground floor'));
+      await _shot(tester, '${code}_13_board');
+      await tester.tap(find.text(polish ? 'Kuchnia gniazdka' : 'Kitchen sockets'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await _shot(tester, '${code}_14_board_selected');
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(polish ? 'Szukaj' : 'Search'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), polish ? 'pompa' : 'pump');
+      await _shot(tester, '${code}_15_search_circuit');
       debugDisableShadows = true;
     });
   }
