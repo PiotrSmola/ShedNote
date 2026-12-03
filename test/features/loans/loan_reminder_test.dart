@@ -1,4 +1,4 @@
-// Unit tests for the reminder text in both languages, with and without a due date.
+// Unit tests for the reminder text in both languages, without a due date, before it and after it passed.
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +13,8 @@ void main() {
     await initializeDateFormatting('pl');
   });
 
+  final today = DateTime(2026, 5, 10);
+
   Loan loan({DateTime? dueAt}) => Loan(
     id: 1,
     direction: LoanDirection.lentOut,
@@ -26,18 +28,26 @@ void main() {
   );
 
   test('Polish reminder names the person, item and date', () {
-    final text = buildReminderMessage(lookupAppLocalizations(const Locale('pl')), loan());
+    final text = buildReminderMessage(lookupAppLocalizations(const Locale('pl')), loan(), today: today);
     expect(text, contains('Marek'));
     expect(text, contains('Wyrzynarka'));
     expect(text, contains('10 maja 2026'));
   });
 
-  test('English reminder includes the due date when set', () {
-    final text = buildReminderMessage(
-      lookupAppLocalizations(const Locale('en')),
-      loan(dueAt: DateTime(2026, 5, 20)),
-    );
+  test('English reminder before the due date says when it is due', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final text = buildReminderMessage(en, loan(dueAt: DateTime(2026, 5, 20)), today: today);
     expect(text, contains('May 10, 2026'));
-    expect(text, contains('May 20, 2026'));
+    expect(text, contains('It is due back by May 20, 2026'));
+  });
+
+  test('reminder after the due date says it has passed', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final pl = lookupAppLocalizations(const Locale('pl'));
+    final late = loan(dueAt: DateTime(2026, 5, 11));
+    final after = DateTime(2026, 5, 12);
+    expect(buildReminderMessage(en, late, today: after), contains('It was due back by May 11, 2026'));
+    expect(buildReminderMessage(pl, late, today: after), contains('termin zwrotu minął 11 maja 2026'));
+    expect(buildReminderMessage(pl, late, today: today), contains('termin zwrotu: 11 maja 2026'));
   });
 }

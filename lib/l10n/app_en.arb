@@ -177,8 +177,25 @@
       }
     }
   },
-  "reminderMessageWithDue": "Hi {person}! A quick reminder about {item}, lent to you on {date}. It was due back by {due}. Let me know when you can bring it back.",
+  "reminderMessageWithDue": "Hi {person}! A quick reminder about {item}, lent to you on {date}. It is due back by {due}. Let me know when you can bring it back.",
   "@reminderMessageWithDue": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderMessageOverdue": "Hi {person}! A quick reminder about {item}, lent to you on {date}. It was due back by {due}. Let me know when you can bring it back.",
+  "@reminderMessageOverdue": {
     "placeholders": {
       "person": {
         "type": "String"

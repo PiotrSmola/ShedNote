@@ -40,6 +40,7 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
   final _person = TextEditingController();
   final _note = TextEditingController();
   int? _itemId;
+  late final DateTime _today;
   late DateTime _lentAt;
   DateTime? _dueAt;
   bool _saving = false;
@@ -50,7 +51,8 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
   void initState() {
     super.initState();
     _itemId = widget.itemId;
-    _lentAt = dateOnly(ref.read(clockProvider)());
+    _today = dateOnly(ref.read(clockProvider)());
+    _lentAt = _today;
   }
 
   @override
@@ -103,8 +105,8 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final people = ref.watch(peopleProvider).value ?? const <String>[];
-    final firstDate = DateTime(_lentAt.year - _yearsRange);
-    final lastDate = DateTime(_lentAt.year + _yearsRange);
+    final firstDate = DateTime(_today.year - _yearsRange);
+    final lastDueDate = DateTime(_today.year + _yearsRange);
     String? required(String? value, String message) => (value ?? '').trim().isEmpty ? message : null;
 
     return PopScope(
@@ -153,7 +155,7 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
                 label: l10n.loanLentAtLabel,
                 value: _lentAt,
                 firstDate: firstDate,
-                lastDate: lastDate,
+                lastDate: _today,
                 onChanged: (value) => setState(() {
                   _lentAt = value ?? _lentAt;
                   final due = _dueAt;
@@ -166,7 +168,7 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
                 value: _dueAt,
                 emptyText: l10n.loanNoDue,
                 firstDate: _lentAt,
-                lastDate: lastDate,
+                lastDate: lastDueDate,
                 onChanged: (value) => setState(() => _dueAt = value),
               ),
               const SizedBox(height: AppSpacing.md),

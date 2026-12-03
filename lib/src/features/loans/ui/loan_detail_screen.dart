@@ -39,7 +39,9 @@ class LoanDetailScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await ref.read(textSharerProvider).share(buildReminderMessage(l10n, loan));
+      await ref
+          .read(textSharerProvider)
+          .share(buildReminderMessage(l10n, loan, today: dateOnly(ref.read(clockProvider)())));
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.shareFailed)));
     }

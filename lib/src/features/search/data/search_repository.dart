@@ -26,6 +26,7 @@ class SearchRepository {
             items.searchText.like(pattern, escapeChar: likeEscapeChar) |
                 loans.searchText.like(pattern, escapeChar: likeEscapeChar),
           )
+          ..orderBy([OrderingTerm.asc(items.searchText), OrderingTerm.asc(items.id)])
           ..limit(resultLimit);
     return select.watch().map(
       (rows) =>
@@ -40,6 +41,12 @@ class SearchRepository {
     final pattern = containsPattern(query);
     final select = _db.select(_db.loans)
       ..where((t) => t.searchText.like(pattern, escapeChar: likeEscapeChar))
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.returnedAt.isNull()),
+        (t) => OrderingTerm.desc(t.returnedAt),
+        (t) => OrderingTerm.desc(t.lentAt),
+        (t) => OrderingTerm.desc(t.id),
+      ])
       ..limit(resultLimit);
     return select.watch().map((loans) => loans..sort(compareLoansForList));
   }

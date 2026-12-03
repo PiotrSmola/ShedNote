@@ -14,6 +14,6 @@ extension LoanStatus on Loan {
 
 int compareLoansForList(Loan a, Loan b) {
   if (a.isActive != b.isActive) return a.isActive ? -1 : 1;
-  if (a.isActive) return b.lentAt.compareTo(a.lentAt);
-  return b.returnedAt!.compareTo(a.returnedAt!);
+  final byDate = a.isActive ? b.lentAt.compareTo(a.lentAt) : b.returnedAt!.compareTo(a.returnedAt!);
+  return byDate != 0 ? byDate : b.id.compareTo(a.id);
 }

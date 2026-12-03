@@ -78,13 +78,12 @@ void main() {
   test('lists active loans first, newest first, then history by return date', () async {
     final a = await loans.create(LoanDraft.borrowed(itemName: 'A', owner: 'X', lentAt: DateTime(2026, 1, 1)));
     final b = await loans.create(LoanDraft.borrowed(itemName: 'B', owner: 'X', lentAt: DateTime(2026, 2, 1)));
-    final c = await loans.create(LoanDraft.borrowed(itemName: 'C', owner: 'X', lentAt: DateTime(2026, 3, 1)));
-    final d = await loans.create(LoanDraft.borrowed(itemName: 'D', owner: 'X', lentAt: DateTime(2026, 4, 1)));
+    await loans.create(LoanDraft.borrowed(itemName: 'C', owner: 'X', lentAt: DateTime(2026, 3, 1)));
+    await loans.create(LoanDraft.borrowed(itemName: 'D', owner: 'X', lentAt: DateTime(2026, 4, 1)));
     await loans.markReturned(a, DateTime(2026, 5, 1));
     await loans.markReturned(b, DateTime(2026, 6, 1));
     final names = (await loans.watchByDirection(LoanDirection.borrowed).first).map((l) => l.itemName);
     expect(names, ['D', 'C', 'B', 'A']);
-    expect([c, d], hasLength(2));
   });
 
   test('marking returned frees the item and never dates the return before the loan', () async {

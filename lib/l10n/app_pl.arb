@@ -84,7 +84,7 @@
   "loanOpenItem": "Pokaż rzecz",
   "loanTo": "Dla: {person}",
   "loanFrom": "Od: {person}",
-  "loanSince": "Od {date}",
+  "loanSince": "Pożyczone {date}",
   "loanDue": "Termin: {date}",
   "loanReturnedOn": "Zwrócono {date}",
   "loanOverdue": "Po terminie",
@@ -94,7 +94,8 @@
   "itemNoLoans": "Jeszcze nie była pożyczana.",
   "shareFailed": "Nie udało się otworzyć udostępniania.",
   "reminderMessage": "Cześć {person}! Przypominam o: {item} – pożyczone {date}. Daj znać, kiedy możesz oddać.",
-  "reminderMessageWithDue": "Cześć {person}! Przypominam o: {item} – pożyczone {date}, termin zwrotu minął {due}. Daj znać, kiedy możesz oddać.",
+  "reminderMessageWithDue": "Cześć {person}! Przypominam o: {item} – pożyczone {date}, termin zwrotu: {due}. Daj znać, kiedy możesz oddać.",
+  "reminderMessageOverdue": "Cześć {person}! Przypominam o: {item} – pożyczone {date}, termin zwrotu minął {due}. Daj znać, kiedy możesz oddać.",
   "searchHint": "Szukaj rzeczy, miejsc, osób",
   "searchPrompt": "Wpisz nazwę, miejsce lub osobę.",
   "searchNoResults": "Nic nie znaleziono dla „{query}”."
