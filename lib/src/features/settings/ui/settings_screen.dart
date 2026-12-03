@@ -20,6 +20,7 @@ class SettingsScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final language = ref.watch(languageProvider);
     final themeChoice = ref.watch(themeChoiceProvider);
+    final festive = ref.watch(festiveProvider);
     final version = ref.watch(appVersionProvider).value ?? '';
 
     Widget header(String text) => Padding(
@@ -71,6 +72,13 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ],
             ),
+          ),
+          SwitchListTile(
+            value: festive,
+            onChanged: (value) => ref.read(festiveProvider.notifier).select(value),
+            title: Text(l10n.themeFestive),
+            subtitle: Text(l10n.themeFestiveHint),
+            secondary: const Icon(Icons.park_outlined),
           ),
           const Divider(),
           header(l10n.settingsData),

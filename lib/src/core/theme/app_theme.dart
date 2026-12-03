@@ -1,4 +1,5 @@
-// Builds the light and dark Material 3 themes for ShedNote from the palette, font and spacing tokens.
+// Builds the light and dark Material 3 themes for ShedNote (plain or festive) from the palette, font and
+// spacing tokens.
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,6 +43,21 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
       fieldLabel: TextStyle.lerp(fieldLabel, other.fieldLabel, t)!,
     );
   }
+}
+
+@immutable
+class FestiveDecor extends ThemeExtension<FestiveDecor> {
+  const FestiveDecor(this.colors);
+
+  final FestiveColors colors;
+
+  static FestiveColors? of(BuildContext context) => Theme.of(context).extension<FestiveDecor>()?.colors;
+
+  @override
+  FestiveDecor copyWith({FestiveColors? colors}) => FestiveDecor(colors ?? this.colors);
+
+  @override
+  FestiveDecor lerp(FestiveDecor? other, double t) => t < 0.5 || other == null ? this : other;
 }
 
 ThemeData buildAppTheme([AppPalette palette = AppPalette.light]) {
@@ -215,6 +231,7 @@ ThemeData buildAppTheme([AppPalette palette = AppPalette.light]) {
         positiveLabel: textTheme.bodyMedium!.copyWith(color: c.positive, fontWeight: FontWeight.w600),
         fieldLabel: textTheme.labelLarge!.copyWith(color: c.inkMuted),
       ),
+      if (c.festive case final festive?) FestiveDecor(festive),
     ],
   );
 }

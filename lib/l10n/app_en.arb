@@ -288,6 +288,8 @@
   "settingsTheme": "Appearance",
   "themeSystem": "Same as system",
   "themeLight": "Light",
+  "themeFestive": "Festive",
+  "themeFestiveHint": "Christmas colours and decorations on the Start screen",
   "themeDark": "Dark",
   "symbolHandTools": "Hand tools",
   "symbolHammer": "Hammer",

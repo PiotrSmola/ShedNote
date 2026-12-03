@@ -1,4 +1,5 @@
-// Stores the user's theme choice (follow the system, light or dark) and maps it to Flutter's ThemeMode.
+// Stores the user's theme choice (follow the system, light or dark), maps it to Flutter's ThemeMode, and
+// stores whether the festive variant of the palette is switched on.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,3 +30,17 @@ class ThemeController extends Notifier<AppThemeChoice> {
 }
 
 final themeChoiceProvider = NotifierProvider<ThemeController, AppThemeChoice>(ThemeController.new);
+
+class FestiveController extends Notifier<bool> {
+  static const String preferenceKey = 'festive';
+
+  @override
+  bool build() => ref.watch(sharedPreferencesProvider).getBool(preferenceKey) ?? false;
+
+  Future<void> select(bool enabled) async {
+    state = enabled;
+    await ref.read(sharedPreferencesProvider).setBool(preferenceKey, enabled);
+  }
+}
+
+final festiveProvider = NotifierProvider<FestiveController, bool>(FestiveController.new);

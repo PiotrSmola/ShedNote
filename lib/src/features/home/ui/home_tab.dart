@@ -9,6 +9,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/time/dates.dart';
+import '../../../core/widgets/festive_decorations.dart';
 import '../../circuits/ui/board_form_screen.dart';
 import '../../circuits/ui/board_screen.dart';
 import '../../items/domain/item_overview.dart';
@@ -56,9 +57,25 @@ class HomeTab extends ConsumerWidget {
         final wide = constraints.maxWidth >= _twoColumnWidth;
         final dateLine = Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
-          child: Semantics(
-            header: true,
-            child: Text(formatLongDate(today, l10n.localeName), style: theme.textTheme.headlineSmall),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        formatLongDate(today, l10n.localeName),
+                        style: theme.textTheme.headlineSmall,
+                      ),
+                    ),
+                  ),
+                  const FestiveSprig(),
+                ],
+              ),
+              const FestiveGarland(),
+            ],
           ),
         );
         Widget column(List<Widget> children) => Column(

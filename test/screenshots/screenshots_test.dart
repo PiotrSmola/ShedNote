@@ -160,6 +160,7 @@ Future<void> _pumpPhone(
   tester.view.devicePixelRatio = 2.75;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   debugDisableShadows = false;
+  addTearDown(() => debugDisableShadows = true);
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(RepaintBoundary(key: _boundary, child: harness.app()));
@@ -245,7 +246,6 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), polish ? 'pompa' : 'pump');
       await _shot(tester, '${code}_15_search_circuit');
-      debugDisableShadows = true;
     });
   }
 
@@ -257,7 +257,21 @@ void main() {
     await _shot(tester, 'pl_10_items_text_200');
     await tester.tap(find.text('Wyrzynarka'));
     await _shot(tester, 'pl_11_item_text_200');
-    debugDisableShadows = true;
+  });
+
+  testWidgets('festive theme', skip: !_enabled, (tester) async {
+    final harness = await _seeded('polish');
+    await harness.preferences.setBool('festive', true);
+    await _pumpPhone(tester, harness);
+    await _shot(tester, 'pl_40_start_festive');
+  });
+
+  testWidgets('festive dark theme', skip: !_enabled, (tester) async {
+    final harness = await _seeded('polish');
+    await harness.preferences.setBool('festive', true);
+    await harness.preferences.setString('theme', 'dark');
+    await _pumpPhone(tester, harness);
+    await _shot(tester, 'pl_41_start_festive_dark');
   });
 
   testWidgets('dark theme', skip: !_enabled, (tester) async {
@@ -269,7 +283,6 @@ void main() {
     await _shot(tester, 'pl_21_items_dark');
     await tester.tap(find.text('Wyrzynarka'));
     await _shot(tester, 'pl_22_item_dark');
-    debugDisableShadows = true;
   });
 
   testWidgets('tablet landscape', skip: !_enabled, (tester) async {
@@ -280,6 +293,5 @@ void main() {
     await openTab(tester, 'Circuits');
     await tester.tap(find.text('House – ground floor'));
     await _shot(tester, 'en_31_board_tablet');
-    debugDisableShadows = true;
   });
 }

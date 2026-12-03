@@ -1,4 +1,4 @@
-// Root widget: light/dark theme (system or chosen), localisation (system / Polish / English) and the
+// Root widget: light/dark theme (system or chosen, plain or festive), localisation (system / Polish / English) and the
 // home shell.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,11 +22,12 @@ class ShedNoteApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final language = ref.watch(languageProvider);
+    final festive = ref.watch(festiveProvider);
     return MaterialApp(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(AppPalette.light),
-      darkTheme: buildAppTheme(AppPalette.dark),
+      theme: buildAppTheme(festive ? AppPalette.festiveLight : AppPalette.light),
+      darkTheme: buildAppTheme(festive ? AppPalette.festiveDark : AppPalette.dark),
       themeMode: themeModeFor(ref.watch(themeChoiceProvider)),
       locale: localeFor(language),
       supportedLocales: AppLocalizations.supportedLocales,

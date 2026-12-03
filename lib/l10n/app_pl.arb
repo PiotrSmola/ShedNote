@@ -132,6 +132,8 @@
   "settingsTheme": "Wygląd",
   "themeSystem": "Jak w systemie",
   "themeLight": "Jasny",
+  "themeFestive": "Świąteczny",
+  "themeFestiveHint": "Świąteczne kolory i ozdoby na ekranie Start",
   "themeDark": "Ciemny",
   "symbolHandTools": "Narzędzia ręczne",
   "symbolHammer": "Młotek",
