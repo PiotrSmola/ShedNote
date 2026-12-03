@@ -32,21 +32,11 @@
       }
     }
   },
-  "itemUsuallyAt": "Usually: {place}",
-  "@itemUsuallyAt": {
-    "placeholders": {
-      "place": {
-        "type": "String"
-      }
-    }
-  },
   "itemStatusHome": "In place",
-  "itemStatusLent": "Lent out",
   "itemHomePlace": "Home place",
   "itemNote": "Note",
   "itemNotFound": "This item no longer exists.",
   "itemDeleteBlocked": "This item is lent out. Mark it as returned before deleting it.",
-  "itemSaved": "Saved",
   "deleteConfirmTitle": "Delete “{name}”?",
   "@deleteConfirmTitle": {
     "placeholders": {
@@ -71,7 +61,6 @@
     }
   },
   "saveFailed": "Could not save. Please try again.",
-  "loansComingSoon": "Loans will appear here.",
   "circuitsComingSoon": "Switchboards will appear here.",
   "settingsTitle": "Settings",
   "settingsLanguage": "Language",
@@ -96,6 +85,121 @@
   "@itemStatusLentTo": {
     "placeholders": {
       "person": {
+        "type": "String"
+      }
+    }
+  },
+  "listSeparator": " · ",
+  "actionLend": "Lend",
+  "actionAddBorrowed": "Add borrowed",
+  "actionMarkReturned": "Mark as returned",
+  "actionMarkGivenBack": "Mark as given back",
+  "actionRemind": "Remind",
+  "actionClear": "Clear",
+  "loansLentOut": "Lent out",
+  "loansBorrowed": "Borrowed",
+  "loansActive": "Active",
+  "loansHistory": "History",
+  "loansEmptyLentOut": "Nothing is lent out right now.",
+  "loansEmptyBorrowed": "You are not holding anyone else's things.",
+  "loanNewLentOut": "Lend an item",
+  "loanNewBorrowed": "Borrowed from someone",
+  "loanItemLabel": "Item",
+  "loanItemRequired": "Choose an item",
+  "loanNoLendableItems": "No items available to lend. Add one below.",
+  "loanBorrowedItemLabel": "What did you borrow?",
+  "loanBorrowedItemHint": "e.g. Ladder",
+  "loanPersonLabel": "Lent to",
+  "loanOwnerLabel": "Borrowed from",
+  "loanPersonRequired": "Enter a name",
+  "loanLentAtLabel": "Date",
+  "loanDueLabel": "Return by (optional)",
+  "loanNoDue": "No due date",
+  "loanStatusLabel": "Status",
+  "loanOpenItem": "Open item",
+  "loanTo": "To {person}",
+  "@loanTo": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      }
+    }
+  },
+  "loanFrom": "From {person}",
+  "@loanFrom": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      }
+    }
+  },
+  "loanSince": "Since {date}",
+  "@loanSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "loanDue": "Due {date}",
+  "@loanDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "loanReturnedOn": "Returned {date}",
+  "@loanReturnedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "loanOverdue": "Overdue",
+  "loanAlreadyLent": "This item is already lent out.",
+  "loanNotFound": "This loan no longer exists.",
+  "itemLoanHistory": "Loan history",
+  "itemNoLoans": "Never lent out yet.",
+  "shareFailed": "Could not open sharing.",
+  "reminderMessage": "Hi {person}! A quick reminder about {item}, lent to you on {date}. Let me know when you can bring it back.",
+  "@reminderMessage": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderMessageWithDue": "Hi {person}! A quick reminder about {item}, lent to you on {date}. It was due back by {due}. Let me know when you can bring it back.",
+  "@reminderMessageWithDue": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHint": "Search items, places, people",
+  "searchPrompt": "Type a name, place or person.",
+  "searchNoResults": "Nothing found for “{query}”.",
+  "@searchNoResults": {
+    "placeholders": {
+      "query": {
         "type": "String"
       }
     }
