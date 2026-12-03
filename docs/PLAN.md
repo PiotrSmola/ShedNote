@@ -206,8 +206,8 @@ Kept up to date while working, so the remaining work is always written down.
 - [ ] Stage 4 polish:
   - [x] dark palette, System/Light/Dark setting
   - [ ] Festive switch: Christmas palettes (light/dark) and vector decorations
-  - [ ] schema v2: item icon (about 40 symbols, picker, list/detail), circuit area (form, list, search)
-  - [ ] Start tab (date at the top, counts, needs attention, quick actions, recent items, 5 random pro tips
+  - [x] schema v2: item icon (about 40 symbols, picker, list/detail), circuit area (form, list, search)
+  - [x] Start tab (date at the top, counts, needs attention, quick actions, recent items, 5 random pro tips
     out of 50 per app start)
   - [ ] photo crop/rotate after picking and for an existing photo
   - [ ] place filter chips on Items; edit a loan

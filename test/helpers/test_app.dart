@@ -100,3 +100,9 @@ class TestHarness {
     ),
   );
 }
+
+Future<void> openTab(WidgetTester tester, String label) async {
+  final navigation = find.byWidgetPredicate((widget) => widget is NavigationBar || widget is NavigationRail);
+  await tester.tap(find.descendant(of: navigation, matching: find.text(label)));
+  await tester.pumpAndSettle();
+}

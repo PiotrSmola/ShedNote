@@ -10,6 +10,7 @@ void main() {
     final harness = await TestHarness.create(preferences: {'language': 'english'});
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
+    await openTab(tester, 'Items');
 
     expect(find.text('Add your first item'), findsOneWidget);
     expect(find.text('Items'), findsWidgets);
@@ -19,6 +20,7 @@ void main() {
     final harness = await TestHarness.create(preferences: {'language': 'english'});
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
+    await openTab(tester, 'Items');
 
     await tester.tap(find.text('Add your first item'));
     await tester.pumpAndSettle();
@@ -39,6 +41,7 @@ void main() {
     final harness = await TestHarness.create(preferences: {'language': 'english'});
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
+    await openTab(tester, 'Items');
 
     await tester.tap(find.text('Add your first item'));
     await tester.pumpAndSettle();
@@ -54,7 +57,7 @@ void main() {
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
 
-    expect(find.text('Rzeczy'), findsWidgets);
+    await openTab(tester, 'Rzeczy');
     expect(find.text('Dodaj pierwszą rzecz'), findsOneWidget);
   });
 
@@ -62,8 +65,7 @@ void main() {
     final harness = await TestHarness.create(preferences: {'language': 'english'});
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Items').last);
-    await tester.pumpAndSettle();
+    await openTab(tester, 'Items');
 
     await tester.tap(find.text('Add your first item'));
     await tester.pumpAndSettle();

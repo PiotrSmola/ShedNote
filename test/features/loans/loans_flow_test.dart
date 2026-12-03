@@ -16,6 +16,7 @@ void main() {
     ).insert(name: 'Jigsaw', homePlace: 'Garage · shelf', note: '');
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
+    await openTab(tester, 'Items');
 
     await tester.tap(find.text('Jigsaw'));
     await tester.pumpAndSettle();
@@ -55,8 +56,7 @@ void main() {
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Loans').last);
-    await tester.pumpAndSettle();
+    await openTab(tester, 'Loans');
     await tester.tap(find.text('Borrowed'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Add borrowed'));

@@ -51,8 +51,7 @@ void main() {
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Circuits'));
-    await tester.pumpAndSettle();
+    await openTab(tester, 'Circuits');
     await tester.tap(find.text('Add first switchboard'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'House');

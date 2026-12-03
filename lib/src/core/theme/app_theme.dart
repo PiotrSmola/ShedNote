@@ -140,6 +140,14 @@ ThemeData buildAppTheme([AppPalette palette = AppPalette.light]) {
       labelStyle: textTheme.labelLarge?.copyWith(color: c.ink),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusSm)),
     ),
+    navigationRailTheme: NavigationRailThemeData(
+      backgroundColor: c.paperRaised,
+      indicatorColor: c.accentSoft,
+      selectedIconTheme: IconThemeData(color: c.accent),
+      unselectedIconTheme: IconThemeData(color: c.inkMuted),
+      selectedLabelTextStyle: textTheme.labelLarge?.copyWith(color: c.ink),
+      unselectedLabelTextStyle: textTheme.labelLarge?.copyWith(color: c.inkMuted),
+    ),
     dividerTheme: DividerThemeData(color: c.rule, thickness: 1, space: 1),
     listTileTheme: ListTileThemeData(
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
