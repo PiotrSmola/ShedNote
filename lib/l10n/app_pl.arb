@@ -128,5 +128,9 @@
   "circuitPlacingHint": "Dotknij zdjęcia w miejscu bezpiecznika {number}.",
   "circuitMarkerLabel": "Bezpiecznik {number}: {name}",
   "searchCircuitOn": "Bezpiecznik {number} · {board}",
-  "searchBoardHit": "Rozdzielnica"
+  "searchBoardHit": "Rozdzielnica",
+  "settingsTheme": "Wygląd",
+  "themeSystem": "Jak w systemie",
+  "themeLight": "Jasny",
+  "themeDark": "Ciemny"
 }

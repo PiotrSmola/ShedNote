@@ -1,4 +1,4 @@
-// Settings: language choice, a note on where data is stored, app version and open-source licences.
+// Settings: language and theme choice, a note on where data is stored, app version and open-source licences.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../application/app_info_providers.dart';
 import '../application/language_controller.dart';
+import '../application/theme_controller.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -18,6 +19,7 @@ class SettingsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final language = ref.watch(languageProvider);
+    final themeChoice = ref.watch(themeChoiceProvider);
     final version = ref.watch(appVersionProvider).value ?? '';
 
     Widget header(String text) => Padding(
@@ -40,6 +42,33 @@ class SettingsScreen extends ConsumerWidget {
                 RadioListTile(value: AppLanguage.system, title: Text(l10n.languageSystem)),
                 RadioListTile(value: AppLanguage.polish, title: Text(l10n.languagePolish)),
                 RadioListTile(value: AppLanguage.english, title: Text(l10n.languageEnglish)),
+              ],
+            ),
+          ),
+          const Divider(),
+          header(l10n.settingsTheme),
+          RadioGroup<AppThemeChoice>(
+            groupValue: themeChoice,
+            onChanged: (value) {
+              if (value != null) ref.read(themeChoiceProvider.notifier).select(value);
+            },
+            child: Column(
+              children: [
+                RadioListTile(
+                  value: AppThemeChoice.system,
+                  title: Text(l10n.themeSystem),
+                  secondary: const Icon(Icons.brightness_auto_outlined),
+                ),
+                RadioListTile(
+                  value: AppThemeChoice.light,
+                  title: Text(l10n.themeLight),
+                  secondary: const Icon(Icons.light_mode_outlined),
+                ),
+                RadioListTile(
+                  value: AppThemeChoice.dark,
+                  title: Text(l10n.themeDark),
+                  secondary: const Icon(Icons.dark_mode_outlined),
+                ),
               ],
             ),
           ),

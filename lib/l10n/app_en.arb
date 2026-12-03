@@ -284,5 +284,9 @@
       }
     }
   },
-  "searchBoardHit": "Switchboard"
+  "searchBoardHit": "Switchboard",
+  "settingsTheme": "Appearance",
+  "themeSystem": "Same as system",
+  "themeLight": "Light",
+  "themeDark": "Dark"
 }

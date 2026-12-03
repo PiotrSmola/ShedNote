@@ -17,6 +17,7 @@ import 'package:shednote/src/core/photos/photo_picker.dart';
 import 'package:shednote/src/core/providers.dart';
 import 'package:shednote/src/core/sharing/text_sharer.dart';
 import 'package:shednote/src/core/storage/app_storage.dart';
+import 'package:shednote/src/core/theme/app_colors.dart';
 import 'package:shednote/src/core/theme/app_theme.dart';
 import 'package:shednote/src/features/loans/application/loans_providers.dart';
 
@@ -91,7 +92,7 @@ class TestHarness {
   Widget screen(Widget child, {Locale locale = const Locale('en')}) => ProviderScope(
     overrides: overrides,
     child: MaterialApp(
-      theme: buildAppTheme(),
+      theme: buildAppTheme(AppPalette.light),
       locale: locale,
       supportedLocales: const [Locale('en'), Locale('pl')],
       localizationsDelegates: ShedNoteApp.localizationsDelegates,
