@@ -1,0 +1,83 @@
+{
+  "@@locale": "en",
+  "appTitle": "ShedNote",
+  "tabItems": "Items",
+  "tabLoans": "Loans",
+  "tabCircuits": "Circuits",
+  "actionSearch": "Search",
+  "actionSettings": "Settings",
+  "actionSave": "Save",
+  "actionCancel": "Cancel",
+  "actionDelete": "Delete",
+  "actionEdit": "Edit",
+  "actionRetry": "Retry",
+  "actionMore": "More actions",
+  "itemsEmpty": "Write down where things live, so you can find them later.",
+  "itemsAddFirst": "Add your first item",
+  "itemsAdd": "Add item",
+  "itemNew": "New item",
+  "itemEdit": "Edit item",
+  "itemNameLabel": "Name",
+  "itemNameHint": "e.g. Jigsaw",
+  "itemPlaceLabel": "Home place",
+  "itemPlaceHint": "e.g. Garage · second drawer",
+  "itemNoteLabel": "Note (optional)",
+  "itemNameRequired": "Enter a name",
+  "itemPlaceRequired": "Enter where it is kept",
+  "itemWithPerson": "With {person}",
+  "@itemWithPerson": {
+    "placeholders": {
+      "person": {"type": "String"}
+    }
+  },
+  "itemUsuallyAt": "Usually: {place}",
+  "@itemUsuallyAt": {
+    "placeholders": {
+      "place": {"type": "String"}
+    }
+  },
+  "itemStatusHome": "In place",
+  "itemStatusLent": "Lent out",
+  "itemHomePlace": "Home place",
+  "itemNote": "Note",
+  "itemNotFound": "This item no longer exists.",
+  "itemDeleteBlocked": "This item is lent out. Mark it as returned before deleting it.",
+  "itemSaved": "Saved",
+  "deleteConfirmTitle": "Delete “{name}”?",
+  "@deleteConfirmTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "deleteConfirmBody": "This cannot be undone.",
+  "photoLabel": "Photo (optional)",
+  "photoTake": "Take photo",
+  "photoChoose": "Choose from gallery",
+  "photoRemove": "Remove photo",
+  "photoPickFailed": "Could not open the camera or gallery.",
+  "photoSaveFailed": "Could not save the photo.",
+  "photoOf": "Photo of {name}",
+  "@photoOf": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "saveFailed": "Could not save. Please try again.",
+  "loansComingSoon": "Loans will appear here.",
+  "circuitsComingSoon": "Switchboards will appear here.",
+  "settingsTitle": "Settings",
+  "settingsLanguage": "Language",
+  "languageSystem": "System",
+  "languagePolish": "Polski",
+  "languageEnglish": "English",
+  "settingsData": "Your data",
+  "settingsDataNote": "Entries and photos are stored only on this phone. Uninstalling the app deletes them unless you export a backup.",
+  "settingsAbout": "About",
+  "settingsVersion": "Version {version}",
+  "@settingsVersion": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  },
+  "settingsLicenses": "Open-source licences"
+}

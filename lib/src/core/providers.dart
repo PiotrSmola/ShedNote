@@ -1,0 +1,30 @@
+// App-wide Riverpod providers for infrastructure: storage, database, photos and preferences.
+// Values that need async setup are created in main() and injected through overrides.
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'database/app_database.dart';
+import 'photos/photo_picker.dart';
+import 'photos/photo_storage.dart';
+import 'storage/app_storage.dart';
+
+final appStorageProvider = Provider<AppStorage>(
+  (ref) => throw UnimplementedError('appStorageProvider must be overridden'),
+);
+
+final sharedPreferencesProvider = Provider<SharedPreferences>(
+  (ref) => throw UnimplementedError('sharedPreferencesProvider must be overridden'),
+);
+
+final databaseProvider = Provider<AppDatabase>((ref) {
+  final database = AppDatabase.atPath(ref.watch(appStorageProvider).databasePath);
+  ref.onDispose(database.close);
+  return database;
+});
+
+final photoStorageProvider = Provider<PhotoStorage>((ref) => PhotoStorage(ref.watch(appStorageProvider)));
+
+final photoPickerProvider = Provider<PhotoPicker>((ref) => ImagePickerPhotoPicker());
+
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
