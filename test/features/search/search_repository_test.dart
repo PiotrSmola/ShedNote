@@ -1,7 +1,9 @@
-// Unit tests for global search: diacritic folding, matching by holder, loans and wildcard escaping.
+// Unit tests for global search: diacritic folding, matching by holder, loans, circuits and escaping.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shednote/src/core/database/app_database.dart';
+import 'package:shednote/src/features/circuits/data/boards_repository.dart';
+import 'package:shednote/src/features/circuits/domain/circuit_drafts.dart';
 import 'package:shednote/src/features/items/data/items_repository.dart';
 import 'package:shednote/src/features/loans/data/loans_repository.dart';
 import 'package:shednote/src/features/loans/domain/loan_draft.dart';
@@ -57,5 +59,19 @@ void main() {
     await items.insert(name: 'Farba 1000', homePlace: 'Garaż', note: '');
     expect(await itemNames('100%'), ['Farba 100%']);
     expect(await itemNames('_'), isEmpty);
+  });
+
+  test('finds circuits by what they power and by their switchboard', () async {
+    final boards = BoardsRepository(db, clock: () => now);
+    final garage = await boards.insertBoard(name: 'Garaż');
+    final house = await boards.insertBoard(name: 'Dom');
+    await boards.insertCircuit(garage, CircuitDraft(number: 3, name: 'Ogród', feeds: 'Pompa, oświetlenie'));
+    await boards.insertCircuit(house, CircuitDraft(number: 1, name: 'Kuchnia', feeds: 'Lodówka'));
+
+    final byFeed = await search.watchCircuits('oswietlenie').first;
+    expect(byFeed.map((h) => (h.circuit.name, h.board.name)), [('Ogród', 'Garaż')]);
+    final byBoard = await search.watchCircuits('garaz').first;
+    expect(byBoard.map((h) => h.circuit.number), [3]);
+    expect(await search.watchCircuits('pralka').first, isEmpty);
   });
 }

@@ -1,17 +1,23 @@
-// Global search screen: one field, results grouped into Items and Loans, each opening its details.
+// Global search screen: one field, results grouped into Items, Loans and Circuits, each opening its details.
+// While a new query loads, the previous results stay visible.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/database/app_database.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/search/fold_for_search.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../circuits/ui/board_screen.dart';
+import '../../circuits/ui/widgets/board_photo_viewer.dart';
+import '../../items/domain/item_overview.dart';
 import '../../items/ui/item_detail_screen.dart';
 import '../../items/ui/widgets/item_tile.dart';
 import '../../loans/ui/loan_detail_screen.dart';
 import '../../loans/ui/widgets/loan_tile.dart';
 import '../application/search_providers.dart';
+import '../domain/circuit_hit.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -70,27 +76,34 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 }
 
-class _SearchResults extends ConsumerWidget {
+class _SearchResults extends ConsumerStatefulWidget {
   const _SearchResults({required this.query, required this.rawQuery});
 
   final String query;
   final String rawQuery;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_SearchResults> createState() => _SearchResultsState();
+}
+
+class _SearchResultsState extends ConsumerState<_SearchResults> {
+  _Hits? _last;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final items = ref.watch(itemSearchProvider(query));
-    final loans = ref.watch(loanSearchProvider(query));
-    if (items.isLoading || loans.isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (items.hasError || loans.hasError) {
+    final items = ref.watch(itemSearchProvider(widget.query));
+    final loans = ref.watch(loanSearchProvider(widget.query));
+    final circuits = ref.watch(circuitSearchProvider(widget.query));
+    if (items.hasError || loans.hasError || circuits.hasError) {
       return Center(child: Text(l10n.loadFailed));
     }
-    final itemHits = items.value ?? const [];
-    final loanHits = loans.value ?? const [];
-    if (itemHits.isEmpty && loanHits.isEmpty) {
-      return EmptyState(icon: Icons.search_off, message: l10n.searchNoResults(rawQuery));
+    final ready = items.hasValue && loans.hasValue && circuits.hasValue;
+    final hits = ready ? _Hits(items.requireValue, loans.requireValue, circuits.requireValue) : _last;
+    if (hits == null) return const Center(child: CircularProgressIndicator());
+    _last = hits;
+    if (hits.isEmpty) {
+      return EmptyState(icon: Icons.search_off, message: l10n.searchNoResults(widget.rawQuery));
     }
 
     Widget header(String text) => Padding(
@@ -101,20 +114,48 @@ class _SearchResults extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       children: [
-        if (itemHits.isNotEmpty) ...[
+        if (hits.items.isNotEmpty) ...[
           header(l10n.tabItems),
-          for (final hit in itemHits)
+          for (final hit in hits.items)
             ItemTile(
               overview: hit,
               onTap: () => Navigator.of(context).push(ItemDetailScreen.route(hit.item.id)),
             ),
         ],
-        if (loanHits.isNotEmpty) ...[
+        if (hits.loans.isNotEmpty) ...[
           header(l10n.tabLoans),
-          for (final loan in loanHits)
+          for (final loan in hits.loans)
             LoanTile(loan: loan, onTap: () => Navigator.of(context).push(LoanDetailScreen.route(loan.id))),
+        ],
+        if (hits.circuits.isNotEmpty) ...[
+          header(l10n.tabCircuits),
+          for (final hit in hits.circuits)
+            ListTile(
+              leading: CircuitMarker(number: hit.circuit.number, highlighted: false),
+              title: Text(hit.circuit.name),
+              subtitle: Text(
+                [
+                  l10n.searchCircuitOn(hit.circuit.number, hit.board.name),
+                  if (hit.circuit.feeds.isNotEmpty) hit.circuit.feeds,
+                ].join('\n'),
+              ),
+              isThreeLine: hit.circuit.feeds.isNotEmpty,
+              onTap: () =>
+                  Navigator.of(context)
+                      .push(BoardScreen.route(hit.board.id, highlightCircuitId: hit.circuit.id)),
+            ),
         ],
       ],
     );
   }
+}
+
+class _Hits {
+  const _Hits(this.items, this.loans, this.circuits);
+
+  final List<ItemOverview> items;
+  final List<Loan> loans;
+  final List<CircuitHit> circuits;
+
+  bool get isEmpty => items.isEmpty && loans.isEmpty && circuits.isEmpty;
 }

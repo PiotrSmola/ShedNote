@@ -1,4 +1,5 @@
-// Global search over folded `search_text` columns: items (also by the person holding them) and loans.
+// Global search over folded `search_text` columns: items (also by the person holding them), loans and
+// circuits (also by their switchboard's name).
 
 import 'package:drift/drift.dart';
 
@@ -6,6 +7,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/search/fold_for_search.dart';
 import '../../items/domain/item_overview.dart';
 import '../../loans/domain/loan_status.dart';
+import '../domain/circuit_hit.dart';
 
 class SearchRepository {
   SearchRepository(this._db);
@@ -49,5 +51,27 @@ class SearchRepository {
       ])
       ..limit(resultLimit);
     return select.watch().map((loans) => loans..sort(compareLoansForList));
+  }
+
+  Stream<List<CircuitHit>> watchCircuits(String query) {
+    final pattern = containsPattern(query);
+    final circuits = _db.circuits;
+    final boards = _db.boards;
+    final select = _db.select(circuits).join([innerJoin(boards, boards.id.equalsExp(circuits.boardId))])
+      ..where(
+        circuits.searchText.like(pattern, escapeChar: likeEscapeChar) |
+            boards.searchText.like(pattern, escapeChar: likeEscapeChar),
+      )
+      ..orderBy([
+        OrderingTerm.asc(boards.searchText),
+        OrderingTerm.asc(circuits.number),
+        OrderingTerm.asc(circuits.id),
+      ])
+      ..limit(resultLimit);
+    return select.watch().map(
+      (rows) => rows
+          .map((row) => CircuitHit(circuit: row.readTable(circuits), board: row.readTable(boards)))
+          .toList(),
+    );
   }
 }
