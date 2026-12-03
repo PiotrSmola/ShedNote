@@ -1,4 +1,4 @@
-// Unit tests for loans: lending rules, ordering, returns, lendable items, people and item renames.
+// Unit tests for loans: lending rules, editing, ordering, returns, lendable items, people and item renames.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shednote/src/core/database/app_database.dart';
@@ -147,5 +147,55 @@ void main() {
       expect(loanWith().isOverdueOn(DateTime(2030)), isFalse);
       expect(loanWith(dueAt: may10, returnedAt: may10).isOverdueOn(DateTime(2030)), isFalse);
     });
+  });
+
+  test('editing a borrowed loan changes its name, person, dates, note and search text', () async {
+    final id = await loans.create(LoanDraft.borrowed(itemName: 'Ladder', owner: 'Neighbour', lentAt: may10));
+    await loans.update(
+      id,
+      LoanEdit(
+        itemName: ' Długa drabina ',
+        person: 'Zofia',
+        lentAt: DateTime(2026, 5, 8),
+        dueAt: DateTime(2026, 6, 1),
+        note: ' Oddać czystą ',
+      ),
+    );
+    final loan = (await loans.watchById(id).first)!;
+    expect(loan.itemName, 'Długa drabina');
+    expect(loan.person, 'Zofia');
+    expect(loan.lentAt, DateTime(2026, 5, 8));
+    expect(loan.dueAt, DateTime(2026, 6, 1));
+    expect(loan.note, 'Oddać czystą');
+    expect(loan.searchText, 'dluga drabina zofia oddac czysta');
+  });
+
+  test('editing a lent-out loan keeps the item name', () async {
+    final jigsaw = await addItem('Jigsaw');
+    final id = await loans.create(LoanDraft.lentOut(itemId: jigsaw, person: 'Mark', lentAt: may10));
+    await loans.update(id, LoanEdit(itemName: 'Other', person: 'Anna', lentAt: may10));
+    final loan = (await loans.watchById(id).first)!;
+    expect(loan.itemName, 'Jigsaw');
+    expect(loan.person, 'Anna');
+    expect(loan.itemId, jigsaw);
+  });
+
+  test('editing rejects a loan date after the return, missing loans and invalid edits', () async {
+    final id = await loans.create(LoanDraft.borrowed(itemName: 'Ladder', owner: 'Neighbour', lentAt: may10));
+    await loans.markReturned(id, DateTime(2026, 5, 12, 18));
+    await expectLater(
+      () => loans.update(id, LoanEdit(person: 'Neighbour', lentAt: DateTime(2026, 5, 13))),
+      throwsA(isA<LentAfterReturnException>()),
+    );
+    await loans.update(id, LoanEdit(person: 'Neighbour', lentAt: DateTime(2026, 5, 12)));
+    await expectLater(
+      () => loans.update(999, LoanEdit(person: 'Neighbour', lentAt: may10)),
+      throwsA(isA<LoanNotFoundException>()),
+    );
+    await expectLater(() => loans.update(id, LoanEdit(person: ' ', lentAt: may10)), throwsArgumentError);
+    await expectLater(
+      () => loans.update(id, LoanEdit(person: 'N', lentAt: may10, dueAt: DateTime(2026, 5, 1))),
+      throwsArgumentError,
+    );
   });
 }

@@ -210,7 +210,7 @@ Kept up to date while working, so the remaining work is always written down.
   - [x] Start tab (date at the top, counts, needs attention, quick actions, recent items, 5 random pro tips
     out of 50 per app start)
   - [x] photo crop/rotate after picking and for an existing photo
-  - [ ] place filter chips on Items; edit a loan
+  - [x] place filter chips on Items; edit a loan
   - [ ] adaptive layout: NavigationRail at ≥ 600 dp, list-detail panes at ≥ 840 dp split at the hinge on
     foldables, two-column Start, forms usable in landscape (max content width)
   - [ ] screenshots: light, dark, festive, 200% text, landscape, tablet/unfolded with hinge; insets/cutout check

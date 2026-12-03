@@ -1,4 +1,4 @@
-// Loan details: what, who and when, with "Mark as returned", "Remind" (share sheet) and delete.
+// Loan details: what, who and when, with "Mark as returned", "Remind" (share sheet), edit and delete.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +14,7 @@ import '../../items/ui/item_detail_screen.dart';
 import '../application/loan_reminder.dart';
 import '../application/loans_providers.dart';
 import '../domain/loan_status.dart';
+import 'loan_form_screen.dart';
 
 class LoanDetailScreen extends ConsumerWidget {
   const LoanDetailScreen({super.key, required this.loanId});
@@ -65,6 +66,7 @@ class LoanDetailScreen extends ConsumerWidget {
           : _LoanDetails(
               loan: loan,
               onDelete: () => _delete(context, ref, loan),
+              onEdit: () => Navigator.of(context).push(LoanFormScreen.editRoute(loan)),
               onRemind: () => _remind(context, ref, loan),
               onReturn: () =>
                   ref.read(loansRepositoryProvider).markReturned(loan.id, ref.read(clockProvider)()),
@@ -77,12 +79,14 @@ class _LoanDetails extends ConsumerWidget {
   const _LoanDetails({
     required this.loan,
     required this.onDelete,
+    required this.onEdit,
     required this.onRemind,
     required this.onReturn,
   });
 
   final Loan loan;
   final VoidCallback onDelete;
+  final VoidCallback onEdit;
   final VoidCallback onRemind;
   final VoidCallback onReturn;
 
@@ -112,6 +116,7 @@ class _LoanDetails extends ConsumerWidget {
       appBar: AppBar(
         title: Text(loan.itemName),
         actions: [
+          IconButton(tooltip: l10n.actionEdit, icon: const Icon(Icons.edit_outlined), onPressed: onEdit),
           IconButton(tooltip: l10n.actionDelete, icon: const Icon(Icons.delete_outline), onPressed: onDelete),
         ],
       ),

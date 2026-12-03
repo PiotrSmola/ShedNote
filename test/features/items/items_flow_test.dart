@@ -3,6 +3,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:shednote/src/features/items/data/items_repository.dart';
+
 import '../../helpers/test_app.dart';
 
 void main() {
@@ -87,5 +89,39 @@ void main() {
 
     final item = await harness.database.select(harness.database.items).getSingle();
     expect(item.icon, 'ladder');
+  });
+
+  testWidgets('place chips narrow the list to one place', (tester) async {
+    final harness = await TestHarness.create(preferences: {'language': 'english'});
+    final repository = ItemsRepository(harness.database, clock: () => harness.now);
+    await repository.insert(name: 'Ladder', homePlace: 'Shed', note: '');
+    await repository.insert(name: 'Drill', homePlace: 'Garage', note: '');
+    await repository.insert(name: 'Saw', homePlace: 'Garage', note: '');
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+    await openTab(tester, 'Items');
+
+    expect(find.widgetWithText(ChoiceChip, 'All places'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Garage'));
+    await tester.pumpAndSettle();
+    expect(find.text('Drill'), findsOneWidget);
+    expect(find.text('Saw'), findsOneWidget);
+    expect(find.text('Ladder'), findsNothing);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'All places'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ladder'), findsOneWidget);
+  });
+
+  testWidgets('one place only shows no chips', (tester) async {
+    final harness = await TestHarness.create(preferences: {'language': 'english'});
+    await ItemsRepository(
+      harness.database,
+      clock: () => harness.now,
+    ).insert(name: 'Ladder', homePlace: 'Shed', note: '');
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+    await openTab(tester, 'Items');
+    expect(find.byType(ChoiceChip), findsNothing);
   });
 }
