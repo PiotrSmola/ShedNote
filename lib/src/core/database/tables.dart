@@ -1,4 +1,5 @@
-// Drift table definitions for the v1 schema: items, loans, switchboards and circuits (see docs/PLAN.md §4).
+// Drift table definitions (schema v2): items with an optional symbol, loans, switchboards and circuits with
+// the area they cover (see docs/PLAN.md §4).
 
 import 'package:drift/drift.dart';
 

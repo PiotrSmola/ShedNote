@@ -14,6 +14,13 @@
   "loanEdit": "Edit loan",
   "itemsSelectHint": "Choose an item to see its details.",
   "loansSelectHint": "Choose a loan to see its details.",
+  "homeCountSemantics": "{label}: {count}",
+  "@homeCountSemantics": {
+    "placeholders": {
+      "label": {"type": "String"},
+      "count": {"type": "int"}
+    }
+  },
   "actionEdit": "Edit",
   "actionRetry": "Retry",
   "actionMore": "More actions",

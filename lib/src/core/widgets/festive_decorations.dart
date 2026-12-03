@@ -93,7 +93,7 @@ class SprigPainter extends CustomPainter {
 
   final FestiveColors colors;
 
-  static const Size _canvas = Size(120, 80);
+  static const Size _canvas = Size(AppSpacing.festiveSprigWidth, AppSpacing.festiveSprigHeight);
 
   @override
   void paint(Canvas canvas, Size size) {

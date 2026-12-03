@@ -14,6 +14,7 @@
   "loanEdit": "Edytuj pożyczkę",
   "itemsSelectHint": "Wybierz rzecz, aby zobaczyć szczegóły.",
   "loansSelectHint": "Wybierz pożyczkę, aby zobaczyć szczegóły.",
+  "homeCountSemantics": "{label}: {count}",
   "actionEdit": "Edytuj",
   "actionRetry": "Ponów",
   "actionMore": "Więcej akcji",

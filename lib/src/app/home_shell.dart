@@ -121,7 +121,13 @@ class _HomeShellState extends State<HomeShell> {
                 ),
               ),
               const VerticalDivider(width: 1),
-              Expanded(child: SafeArea(top: false, left: false, child: body)),
+              Expanded(
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeLeft: true,
+                  child: SafeArea(top: false, child: body),
+                ),
+              ),
             ],
           ),
         );

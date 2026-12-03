@@ -64,7 +64,10 @@ class _LoansTabState extends ConsumerState<LoansTab> {
                 ButtonSegment(value: LoanDirection.borrowed, label: Text(l10n.loansBorrowed)),
               ],
               selected: {_direction},
-              onSelectionChanged: (selection) => setState(() => _direction = selection.first),
+              onSelectionChanged: (selection) => setState(() {
+                _direction = selection.first;
+                _selectedId = null;
+              }),
             ),
           ),
         ),

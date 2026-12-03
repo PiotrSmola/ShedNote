@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/providers.dart';
-import '../../../core/time/dates.dart';
+import '../../../core/time/today.dart';
 import '../../items/domain/item_overview.dart';
 import '../data/home_repository.dart';
 import '../domain/home_summary.dart';
@@ -25,10 +25,10 @@ final homeCountsProvider = StreamProvider<HomeCounts>(
 );
 
 final attentionLoansProvider = StreamProvider<List<Loan>>((ref) {
-  final today = dateOnly(ref.watch(clockProvider)());
+  final today = ref.watch(todayProvider);
   return ref
       .watch(homeRepositoryProvider)
-      .watchLoansDueBy(today.add(const Duration(days: attentionHorizonDays)));
+      .watchLoansDueBy(DateTime(today.year, today.month, today.day + attentionHorizonDays));
 });
 
 final recentItemsProvider = StreamProvider<List<ItemOverview>>(

@@ -1,4 +1,5 @@
-// Form for adding or editing a circuit: breaker number, name, room or part of the house and what it powers. Editing keeps the marker.
+// Form for adding or editing a circuit: breaker number, name, room or part of the house and what it
+// powers. Editing keeps the marker.
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

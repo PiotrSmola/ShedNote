@@ -6,9 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/providers.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/time/dates.dart';
+import '../../../core/time/today.dart';
 import '../../../core/widgets/festive_decorations.dart';
 import '../../circuits/ui/board_form_screen.dart';
 import '../../circuits/ui/board_screen.dart';
@@ -26,10 +26,9 @@ import 'widgets/pro_tip_text.dart';
 enum HomeDestination { items, loans, circuits }
 
 class HomeTab extends ConsumerWidget {
-  const HomeTab({super.key, required this.onOpen, this.header});
+  const HomeTab({super.key, required this.onOpen});
 
   final ValueChanged<HomeDestination> onOpen;
-  final Widget? header;
 
   static const double _twoColumnWidth = 840;
   static const double _maxContentWidth = 1200;
@@ -38,7 +37,7 @@ class HomeTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final today = ref.watch(clockProvider)();
+    final today = ref.watch(todayProvider);
     final counts = ref.watch(homeCountsProvider).value;
 
     final overview = <Widget>[
@@ -95,7 +94,6 @@ class HomeTab extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xl),
               children: [
-                ?header,
                 dateLine,
                 if (wide)
                   Row(
@@ -222,7 +220,7 @@ class _CountGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final scale = MediaQuery.textScalerOf(context).scale(1);
-        final columns = (constraints.maxWidth / (150 * scale)).floor().clamp(1, 4);
+        final columns = (constraints.maxWidth / (AppSpacing.countTileMinWidth * scale)).floor().clamp(1, 4);
         final width = (constraints.maxWidth - AppSpacing.sm * (columns - 1)) / columns;
         return Wrap(
           spacing: AppSpacing.sm,
@@ -267,7 +265,7 @@ class _CountTile extends StatelessWidget {
         onTap: onTap,
         child: Semantics(
           button: true,
-          label: '$label: $value',
+          label: context.l10n.homeCountSemantics(label, value),
           excludeSemantics: true,
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),

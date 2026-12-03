@@ -18,6 +18,8 @@ abstract interface class PhotoCropper {
 }
 
 class ImageCropperPhotoCropper implements PhotoCropper {
+  static const int cropQuality = 90;
+
   ImageCropperPhotoCropper([ImageCropper? cropper]) : _cropper = cropper ?? ImageCropper();
 
   final ImageCropper _cropper;
@@ -30,7 +32,7 @@ class ImageCropperPhotoCropper implements PhotoCropper {
       sourcePath: sourcePath,
       maxWidth: ImagePickerPhotoPicker.maxDimension.toInt(),
       maxHeight: ImagePickerPhotoPicker.maxDimension.toInt(),
-      compressQuality: ImagePickerPhotoPicker.jpegQuality,
+      compressQuality: cropQuality,
       uiSettings: [
         AndroidUiSettings(
           toolbarTitle: style.title,

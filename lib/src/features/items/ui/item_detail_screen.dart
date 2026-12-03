@@ -82,6 +82,7 @@ class ItemDetailScreen extends ConsumerWidget {
           );
         }
         final item = overview.item;
+        final symbol = ItemSymbol.fromKey(item.icon);
         return Scaffold(
           appBar: AppBar(
             title: Text(item.name),
@@ -109,9 +110,18 @@ class ItemDetailScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.md),
                 ],
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: ItemStatusChip(overview: overview),
+                Row(
+                  children: [
+                    if (item.photoPath == null && symbol != null) ...[
+                      Icon(
+                        iconForSymbol(symbol),
+                        color: Theme.of(context).colorScheme.primary,
+                        semanticLabel: symbolLabel(l10n, symbol),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                    ],
+                    Flexible(child: ItemStatusChip(overview: overview)),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _Section(label: l10n.itemHomePlace, value: item.homePlace),
