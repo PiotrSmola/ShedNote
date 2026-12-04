@@ -69,7 +69,7 @@ refuses to install, export a backup, uninstall, install the new APK and restore.
 
 ## Contributing
 
-Scope lives in [docs/PLAN.md](docs/PLAN.md) and contribution rules in [CLAUDE.md](CLAUDE.md).
+Scope lives in [docs/PLAN.md](docs/PLAN.md); see also the [contribution rules](CLAUDE.md).
 
 ## Prerequisites
 

@@ -17,18 +17,20 @@ DisplayFeature _feature(Rect bounds, {DisplayFeatureType type = DisplayFeatureTy
 
 void main() {
   test('only wide layouts split', () {
-    expect(PaneSplit.fits(719), isFalse);
-    expect(PaneSplit.fits(720), isTrue);
+    expect(PaneSplit.fits(width: 719), isFalse);
+    expect(PaneSplit.fits(width: 720), isTrue);
   });
 
-  test('a vertical hinge lets a narrower window split, but not a horizontal one or a cutout', () {
+  test('a vertical hinge with room for both panes lets a narrower window split', () {
     final fold = _feature(const Rect.fromLTWH(400, 0, 0, 670), type: DisplayFeatureType.fold);
-    expect(PaneSplit.fits(714, features: [fold]), isTrue);
-    expect(PaneSplit.fits(559, features: [fold]), isFalse);
-    expect(PaneSplit.fits(714, features: [_feature(const Rect.fromLTWH(0, 330, 800, 0))]), isFalse);
+    expect(PaneSplit.fits(width: 714, features: [fold]), isTrue);
+    expect(PaneSplit.fits(width: 559, features: [fold]), isFalse);
+    expect(PaneSplit.fits(width: 592, left: 81, features: [fold]), isFalse);
+    expect(PaneSplit.fits(width: 714, left: 89, features: [fold]), isTrue);
+    expect(PaneSplit.fits(width: 714, features: [_feature(const Rect.fromLTWH(0, 330, 800, 0))]), isFalse);
     expect(
       PaneSplit.fits(
-        714,
+        width: 714,
         features: [_feature(const Rect.fromLTWH(380, 0, 40, 40), type: DisplayFeatureType.cutout)],
       ),
       isFalse,

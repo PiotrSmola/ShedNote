@@ -2,11 +2,11 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="60"
-    android:viewportHeight="60">
+    android:viewportWidth="64"
+    android:viewportHeight="64">
     <group
-        android:translateX="-24"
-        android:translateY="-26">
+        android:translateX="-22"
+        android:translateY="-22">
         <path
             android:fillColor="#FFFFFFFF"
             android:fillType="evenOdd"

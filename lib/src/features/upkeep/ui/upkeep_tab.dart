@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/layout/pane_split.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/list_detail_layout.dart';
@@ -38,8 +37,7 @@ class _UpkeepTabState extends ConsumerState<UpkeepTab> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final split =
-            hasTasks && PaneSplit.fits(constraints.maxWidth, features: MediaQuery.displayFeaturesOf(context));
+        final split = hasTasks && ListDetailLayout.fits(context, constraints);
         void open(int id) {
           if (split) {
             setState(() => _selectedId = id);

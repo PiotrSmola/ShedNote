@@ -1,5 +1,6 @@
 // Side-by-side list and detail panes for wide windows. Splits at a vertical hinge or fold when there is one;
 // the layout measures its own position after layout because hinge bounds are given in screen coordinates.
+// Before the layout exists, screens ask `fits` with the space they have, assumed to end at the right edge.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +11,12 @@ class ListDetailLayout extends StatefulWidget {
 
   final Widget list;
   final Widget detail;
+
+  static bool fits(BuildContext context, BoxConstraints constraints) => PaneSplit.fits(
+    width: constraints.maxWidth,
+    left: MediaQuery.sizeOf(context).width - constraints.maxWidth,
+    features: MediaQuery.displayFeaturesOf(context),
+  );
 
   @override
   State<ListDetailLayout> createState() => _ListDetailLayoutState();

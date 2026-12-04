@@ -236,7 +236,7 @@ Kept up to date while working, so the remaining work is always written down.
     permission and scheduling, v2→v3 migration test
   - [x] PR and merge (#6)
   - [ ] verify notifications on a phone during manual beta testing
-- [ ] Stage 6 paper (branch `feat/stage-6-paper`):
+- [x] Stage 6 paper (branch `feat/stage-6-paper`):
   - [x] shared print style (embedded fonts with Polish letters, palette colours) and paper output (print, share, PDF→PNG)
   - [x] loan slip: A6 sheet with a QR code holding the same text, shared as PNG from the loan details
   - [x] switchboard sheet: A4 with the photo, numbered markers and the circuit table; print, share PDF or PNG
@@ -263,6 +263,9 @@ Kept up to date while working, so the remaining work is always written down.
   - [x] CI builds the release APK; release workflow on tag `v*` publishes a pre-release APK with SHA-256
   - [x] README (features, architecture, stack, install, screenshots) and release notes
   - [x] list and details split at a vertical hinge also on foldables narrower than a tablet
+  - [x] review fixes: hinge split only when both panes fit, version `0.9.0-beta.1` with the tag as version
+    name and the run number as version code, no stored checkout token in the release job, escaped signing
+    values, device-to-device transfer excluded like cloud backup, centred notification icon
   - [ ] PR and merge (after stage 7 backup), tag `v0.9.0-beta.1`, check the published APK
   - [ ] later: add signing secrets so updates keep one key
 - [ ] Release housekeeping: delete merged branches
