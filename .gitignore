@@ -43,8 +43,11 @@ app.*.map.json
 *.keystore
 
 # Local tooling
-.claude/settings.local.json
 
 # Generated code
 *.g.dart
 /lib/l10n/gen/
+
+# Local tooling
+CLAUDE.md
+.claude/
