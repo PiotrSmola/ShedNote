@@ -30,17 +30,18 @@ history. Primary action depends on status: **Lend** or **Mark as returned**.
 **Loans.** Lending an own item: pick it from the list (or create it inline), type the person's name, date
 defaults to today. Borrowing *from someone*: type the item name and the owner; it goes to "Borrowed" and does
 not enter the item inventory. **Remind** on a lent-out loan opens the system share sheet with a ready message
-in the UI language. Due date is shown in the list; past it, the entry shows "Overdue". No push notifications in
-v1 (no extra permissions).
+in the UI language. Due date is shown in the list; past it, the entry shows "Overdue". Loans with a due date get the same
+local reminders as upkeep (see below).
 
-**Upkeep.** A schedule has a name, an icon, an optional place/object ("Kocioł w kotłowni", "Skoda
+**Upkeep.** A schedule has a name, a kind (template, which also picks the icon), an optional place/object ("Kocioł w kotłowni", "Skoda
 Fabia"), an interval in months (or a single date with no repeat), the date it was last done, and a note.
 The next due date is the last date plus the interval; "Mark as done" records today (or a chosen date) in the
 history and moves the next date. Templates prefill common Polish household duties (car inspection 12 months,
 OC insurance 12, gas boiler service 12, chimney sweep inspection 12 — required by law at least once a year,
 fire extinguisher 12, smoke/CO detector battery 12, water filter 6, air-conditioning service 12, gutter
 cleaning 12). Notifications at 09:00 local time 7 days before and 1 day before the due date; they can be
-switched off in Settings. Loans with a due date get the same two reminders.
+switched off in Settings. Loans with a due date get the same two reminders. Upkeep schedules are also found by
+the global search (name, place/object, note).
 
 **Circuits.** Add a board name and a photo. Tap on the photo to place a marker, name the circuit
 ("Garden sockets"), optionally the room or part of the house it covers ("Whole kitchen", "First floor",
@@ -128,8 +129,8 @@ Code is organised by feature: `items`, `loans`, `circuits`, `search`, `settings`
 - **boards** — `id, name, photo_path, photo_width, photo_height, search_text, created_at`.
 - **circuits** — `id, board_id (FK, cascade), number, name, area, feeds, x, y (nullable, 0–1), search_text`.
 - **items** gains `icon` (nullable symbol key) and **circuits** gains `area` in schema v2.
-- **upkeep_tasks** (v3) — `id, name, icon, subject, interval_months (nullable = one-off), next_due_at,
-  note, search_text, created_at`; **upkeep_log** (v3) — `id, task_id (FK, cascade), done_at, note`.
+- **upkeep_tasks** (v3) — `id, name, kind (template key, default 'other'), subject, interval_months
+  (nullable = one-off, CHECK > 0), next_due_at (nullable = finished one-off), note, search_text, created_at`; **upkeep_log** (v3) — `id, task_id (FK, cascade), done_at, note`.
   - `x, y` are normalised to the **image itself** (after EXIF orientation), never to the screen.
     Screen position is derived from the `InteractiveViewer` transform.
 - **search_text** columns are filled on every write with `foldForSearch(...)` (lowercase + Polish letter
@@ -203,7 +204,7 @@ Kept up to date while working, so the remaining work is always written down.
 - [x] Stage 1: items, settings, CI (merged)
 - [x] Stage 2: loans, search, review fixes (merged)
 - [x] Stage 3: circuits, review fixes (PR #4)
-- [ ] Stage 4 polish:
+- [x] Stage 4 polish (PR #5, merged):
   - [x] dark palette, System/Light/Dark setting
   - [x] Festive switch: Christmas palettes (light/dark) and vector decorations
   - [x] schema v2: item icon (about 40 symbols, picker, list/detail), circuit area (form, list, search)
@@ -215,10 +216,18 @@ Kept up to date while working, so the remaining work is always written down.
     Items and Loans when the content is ≥ 720 dp wide, split at the hinge on foldables, two-column Start,
     forms, details, settings and search capped at a readable 720 dp width
   - [x] screenshots: light, dark, festive, 200% text, landscape, tablet/unfolded with hinge; insets/cutout check
-- [ ] Stage 5 upkeep: schema v3, Upkeep tab, templates, mark done + history, notifications 7 days and
-  1 day before (also for loan due dates), settings switch, permission flow
+- [ ] Stage 5 upkeep (branch `feat/stage-5-upkeep`):
+  - [x] schema v3 (`upkeep_tasks`, `upkeep_log`) with migration and test
+  - [x] Upkeep tab (5th tab, list-detail), templates sheet, form, details, mark done + history
+  - [x] Start: upkeep count tile, upkeep in "Needs attention", "Add upkeep" quick action
+  - [x] reminders at 09:00, 7 days and 1 day before (upkeep and loan due dates), inexact alarms, restored
+    after reboot; Settings switch; permission asked once (and again when switched back on)
+  - [x] upkeep in global search; rail scrolls when a landscape phone is too short for five tabs
+  - [x] unit, widget and screenshot tests
+  - [ ] review and PR; verify notifications on a phone during manual beta testing
 - [ ] Stage 6 paper: loan slip PNG with QR; switchboard A4 PDF/PNG with print; inventory PDF
-- [ ] Stage 7 release: backup export/import (safe ZIP, last-backup date for the Start reminder); app icon;
+- [ ] Stage 7 release: backup export/import (safe ZIP incl. upkeep tables, last-backup date for the Start
+  reminder); app icon and a monochrome notification icon;
   R8 release build; release workflow on tag `v*` publishing a pre-release APK; README (stack, features,
   screenshots, install); tag `v0.9.0-beta.1`
 - [ ] Release housekeeping: delete merged branches

@@ -26,7 +26,8 @@ stop and ask instead of silently diverging.
   l10n, generic widgets) and never imports from `features/`. `lib/src/app/` composes features (root widget,
   navigation shell). A feature may use another feature's `domain` models, `application` providers and `ui`
   widgets/routes, never its `data` layer. Dependencies between features are one-directional
-  (`loans → items`, `search → items, loans, circuits`); when a feature must show something from a feature
+  (`loans → items`, `search → items, loans, upkeep, circuits`, `home → items, loans, upkeep`,
+  `reminders → loans, upkeep, settings`); when a feature must show something from a feature
   that depends on it, it exposes an extension point provider (e.g. `itemDetailSectionsProvider`) that
   `lib/src/app/feature_overrides.dart` fills in.
 - Widgets never touch `AppDatabase` or the file system; they go through providers. Use cases that span the
