@@ -1,13 +1,16 @@
-// Tests for backup export and restore: a full round trip brings back every table and the photos, and
+// Tests for backup export and restore: a full round trip brings back every table and the photos (also a
+// returned loan of a deleted item), photo paths that point anywhere but a restored photo are cleared, and
 // archives that are not backups, unsafe, too large, newer or damaged are rejected without touching the data.
 
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shednote/src/core/database/app_database.dart';
+import 'package:shednote/src/core/providers.dart';
 import 'package:shednote/src/features/backup/application/backup_service.dart';
 import 'package:shednote/src/features/backup/application/backup_status.dart';
 import 'package:shednote/src/features/backup/domain/backup_rules.dart';
@@ -21,6 +24,7 @@ import 'package:shednote/src/features/upkeep/domain/upkeep_draft.dart';
 import 'package:shednote/src/features/upkeep/domain/upkeep_kind.dart';
 
 import '../../helpers/test_app.dart';
+import 'raw_zip.dart';
 
 void main() {
   late TestHarness harness;
@@ -186,5 +190,94 @@ void main() {
       ..tooLarge = true;
     harness.documents.next!.writeAsBytesSync(List.filled(16, 0));
     await expectLater(service.pick(), problem(BackupProblem.tooLarge));
+  });
+
+  test('a returned loan of an item deleted later survives the round trip', () async {
+    final items = ItemsRepository(db, clock: () => harness.now);
+    final loans = LoansRepository(db);
+    final drill = await items.insert(name: 'Wiertarka', homePlace: 'Garaż', note: '');
+    final loan = await loans.create(LoanDraft.lentOut(itemId: drill, person: 'Marek', lentAt: harness.now));
+    await loans.markReturned(loan, harness.now);
+    await (db.delete(db.items)..where((item) => item.id.equals(drill))).go();
+    final backup = await exportOne();
+    await db.delete(db.loans).go();
+
+    await restoreFile(backup);
+
+    final restored = await db.select(db.loans).getSingle();
+    expect(restored.person, 'Marek');
+    expect(restored.itemId, isNull);
+    await expectLater(
+      db
+          .into(db.loans)
+          .insert(
+            LoansCompanion.insert(
+              direction: LoanDirection.lentOut,
+              itemName: 'X',
+              person: 'Y',
+              lentAt: harness.now,
+              searchText: 'x',
+            ),
+          ),
+      throwsA(anything),
+    );
+  });
+
+  test('photo paths that do not name a restored photo are cleared', () async {
+    final items = ItemsRepository(db, clock: () => harness.now);
+    File('${harness.storage.photosDirectory.path}/good.jpg').writeAsBytesSync([7]);
+    final canary = File('${harness.storage.rootDirectory.path}/canary.txt')..writeAsStringSync('keep');
+    final good = await items.insert(name: 'Good', homePlace: 'A', note: '', photoPath: 'photos/good.jpg');
+    final paths = ['shednote.sqlite', 'canary.txt', '/etc/hosts', 'photos/../canary.txt', 'photos/gone.jpg'];
+    final bad = [
+      for (final path in paths) await items.insert(name: path, homePlace: 'A', note: '', photoPath: path),
+    ];
+    final backup = await exportOne();
+
+    await restoreFile(backup);
+
+    expect(
+      (await (db.select(db.items)..where((i) => i.id.equals(good))).getSingle()).photoPath,
+      'photos/good.jpg',
+    );
+    for (final id in bad) {
+      expect((await (db.select(db.items)..where((i) => i.id.equals(id))).getSingle()).photoPath, isNull);
+    }
+    final photos = container.read(photoStorageProvider);
+    await photos.delete('canary.txt');
+    await photos.delete('../canary.txt');
+    expect(canary.existsSync(), isTrue);
+    expect(photos.resolve('/etc/hosts').path, isNot('/etc/hosts'));
+  });
+
+  test('a database newer than the app is refused even with an older manifest', () async {
+    await seed();
+    final good = entriesOf(await exportOne());
+    final staged = File('${scratch.path}/newer.sqlite')..writeAsBytesSync(good['shednote.sqlite']!);
+    final raw = AppDatabase(NativeDatabase(staged));
+    await raw.customStatement('PRAGMA user_version = 99');
+    await raw.close();
+    final before = await counts();
+
+    await expectLater(
+      restoreFile(zip({...good, 'shednote.sqlite': staged.readAsBytesSync()})),
+      problem(BackupProblem.newerVersion),
+    );
+    expect(await counts(), before);
+  });
+
+  test('an entry whose zip64 size is negative is refused', () async {
+    final good = entriesOf(await exportOne());
+    final file = File('${scratch.path}/zip64.zip')
+      ..writeAsBytesSync(
+        rawZip([
+          RawZipEntry('manifest.json', good['manifest.json']!),
+          RawZipEntry('shednote.sqlite', good['shednote.sqlite']!),
+          RawZipEntry('photos/bomb.jpg', List.filled(4 * 1024 * 1024, 0), zip64Size: -1),
+        ]),
+      );
+    harness.documents.next = file;
+    await expectLater(service.pick(), throwsA(isA<BackupException>()));
+    expect(File('${harness.storage.photosDirectory.path}/bomb.jpg').existsSync(), isFalse);
   });
 }

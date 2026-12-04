@@ -71,18 +71,32 @@ Future<void> restoreBackup(BuildContext context, WidgetRef ref) async {
     messenger.showSnackBar(SnackBar(content: Text(l10n.backupErrorDamaged)));
     return;
   }
-  if (pending == null || !context.mounted) return;
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(l10n.backupConfirmTitle),
-      content: Text(l10n.backupConfirmBody(formatDay(pending!.manifest.createdAt, l10n.localeName))),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.actionCancel)),
-        FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.backupConfirmAction)),
-      ],
-    ),
-  );
+  if (pending == null) return;
+  if (!context.mounted) {
+    await service.discard(pending);
+    return;
+  }
+  final bool? confirmed;
+  try {
+    confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.backupConfirmTitle),
+        content: Text(l10n.backupConfirmBody(formatDay(pending!.manifest.createdAt, l10n.localeName))),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.actionCancel)),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.backupConfirmAction),
+          ),
+        ],
+      ),
+    );
+  } catch (_) {
+    await service.discard(pending);
+    rethrow;
+  }
+
   if (confirmed != true || !context.mounted) {
     await service.discard(pending);
     return;

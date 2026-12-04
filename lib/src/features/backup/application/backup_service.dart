@@ -1,10 +1,13 @@
 // Backup use cases. Export packs a consistent database copy, the photos and a manifest into a ZIP and hands
 // it to the share sheet. Import treats the picked ZIP as untrusted: it checks every entry and the manifest,
-// extracts into a staging folder, opens and migrates the staged database, and only then replaces the data in
-// one transaction and swaps the photo folder. Until that point the current data stays as it was.
+// extracts into a staging folder and checks and migrates the staged database off the UI isolate. Photos are
+// then added next to the current ones (names are unique), the tables are replaced in one transaction, and
+// only after the commit are the photos nobody references removed. A crash at any point leaves either the old
+// or the new data, and leftover files are cleaned on the next start.
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:archive/archive_io.dart';
 import 'package:drift/native.dart';
@@ -31,8 +34,7 @@ class BackupService {
   BackupService(this._ref);
 
   static const String zipMimeType = 'application/zip';
-  static const String _stagingName = '.restore';
-  static const String _oldPhotosName = '.photos_old';
+  static const String stagingName = '.restore';
 
   final Ref _ref;
 
@@ -52,25 +54,14 @@ class BackupService {
       );
       final name = backupFileName(now);
       final zipPath = p.join(temp.path, name);
-      final encoder = ZipFileEncoder()..create(zipPath);
-      encoder.addArchiveFile(ArchiveFile.string(backupManifestName, manifest.encode()));
-      await encoder.addFile(snapshot, backupDatabaseName);
-      if (await storage.photosDirectory.exists()) {
-        await for (final entity in storage.photosDirectory.list()) {
-          final entryName = '$backupPhotosPrefix${p.basename(entity.path)}';
-          if (entity is File && classifyBackupEntry(entryName) == BackupEntryKind.photo) {
-            await encoder.addFile(entity, entryName);
-          }
-        }
-      }
-      await encoder.close();
+      await _packInBackground(zipPath, manifest.encode(), snapshot.path, storage.photosDirectory.path);
       final shared = await _ref
           .read(fileSharerProvider)
           .shareFile(zipPath, name: name, mimeType: zipMimeType);
       if (shared) await _ref.read(lastBackupProvider.notifier).record(now);
       return shared;
     } finally {
-      await temp.delete(recursive: true);
+      await _quietly(() => temp.delete(recursive: true));
     }
   }
 
@@ -90,160 +81,221 @@ class BackupService {
           .read(documentPickerProvider)
           .pickInto(archive, extensions: const ['zip'], maxBytes: maxBackupBytes);
       if (!picked) {
-        await work.delete(recursive: true);
+        await _quietly(() => work.delete(recursive: true));
         return null;
       }
-      final manifest = await _withArchive(archive, (entries) async => _inspect(entries));
+      final manifest = await _inspectInBackground(archive.path, _db.schemaVersion);
       return PendingRestore(manifest: manifest, archive: archive, workDirectory: work);
     } on DocumentTooLargeException {
-      await work.delete(recursive: true);
+      await _quietly(() => work.delete(recursive: true));
       throw const BackupException(BackupProblem.tooLarge);
     } catch (_) {
-      await work.delete(recursive: true);
+      await _quietly(() => work.delete(recursive: true));
       rethrow;
     }
   }
 
-  Future<void> discard(PendingRestore pending) async {
+  Future<void> discard(PendingRestore pending) => _quietly(() async {
     if (await pending.workDirectory.exists()) await pending.workDirectory.delete(recursive: true);
-  }
+  });
 
   Future<void> restore(PendingRestore pending) async {
     final storage = _ref.read(appStorageProvider);
-    final staging = Directory(p.join(storage.rootDirectory.path, _stagingName));
+    final staging = Directory(p.join(storage.rootDirectory.path, stagingName));
+    final added = <File>[];
     try {
       if (await staging.exists()) await staging.delete(recursive: true);
-      final stagedPhotos = Directory(p.join(staging.path, AppStorage.photosDirectoryName));
-      await stagedPhotos.create(recursive: true);
-      final stagedDatabase = File(p.join(staging.path, backupDatabaseName));
-      await _withArchive(pending.archive, (entries) async {
-        _inspect(entries);
-        await _extract(entries, stagedDatabase, stagedPhotos);
+      await staging.create(recursive: true);
+      final current = _db.schemaVersion;
+      final stagingPath = staging.path;
+      final photoNames = await _unpackInBackground(pending.archive.path, stagingPath, current);
+      final stagedDatabase = p.join(stagingPath, backupDatabaseName);
+      await _checkInBackground(stagedDatabase, current);
+
+      await storage.photosDirectory.create(recursive: true);
+      final available = <String>{};
+      for (final name in photoNames) {
+        final target = File(p.join(storage.photosDirectory.path, name));
+        if (!await target.exists()) {
+          await File(p.join(stagingPath, AppStorage.photosDirectoryName, name)).rename(target.path);
+          added.add(target);
+        }
+        available.add('$backupPhotosPrefix$name');
+      }
+      await BackupDatabase(_db).restoreFrom(stagedDatabase, availablePhotos: available);
+      added.clear();
+      await _quietly(() async {
+        final referenced = await _db.referencedPhotoPaths();
+        await _ref.read(photoStorageProvider).deleteUnreferenced(referenced);
       });
-      await _checkStagedDatabase(stagedDatabase);
-      await BackupDatabase(_db).restoreFrom(stagedDatabase.path);
-      await _swapPhotos(storage, stagedPhotos);
     } finally {
-      if (await staging.exists()) await staging.delete(recursive: true);
+      for (final file in added) {
+        await _quietly(() => file.delete());
+      }
+      await _quietly(() async {
+        if (await staging.exists()) await staging.delete(recursive: true);
+      });
       await discard(pending);
     }
   }
+}
 
-  Future<T> _withArchive<T>(File file, Future<T> Function(List<ArchiveFile> entries) use) async {
-    final input = InputFileStream(file.path);
-    try {
-      final Archive archive;
-      try {
-        archive = ZipDecoder().decodeStream(input);
-      } on Object {
-        throw const BackupException(BackupProblem.notABackup);
+Future<void> _packInBackground(String zipPath, String manifest, String database, String photos) =>
+    Isolate.run(() => _pack(zipPath, manifest, database, photos));
+
+Future<BackupManifest> _inspectInBackground(String path, int currentSchemaVersion) =>
+    Isolate.run(() => _inspectArchive(path, currentSchemaVersion));
+
+Future<List<String>> _unpackInBackground(String archivePath, String stagingPath, int currentSchemaVersion) =>
+    Isolate.run(() => _unpackArchive(archivePath, stagingPath, currentSchemaVersion));
+
+Future<void> _checkInBackground(String path, int currentSchemaVersion) =>
+    Isolate.run(() => _checkStagedDatabase(path, currentSchemaVersion));
+
+Future<void> _quietly(Future<void> Function() action) async {
+  try {
+    await action();
+  } on Object {
+    return;
+  }
+}
+
+Future<void> _pack(String zipPath, String manifest, String database, String photos) async {
+  final encoder = ZipFileEncoder()..create(zipPath);
+  encoder.addArchiveFile(ArchiveFile.string(backupManifestName, manifest));
+  await encoder.addFile(File(database), backupDatabaseName);
+  final directory = Directory(photos);
+  if (directory.existsSync()) {
+    for (final entity in directory.listSync()) {
+      final entryName = '$backupPhotosPrefix${p.basename(entity.path)}';
+      if (entity is File && classifyBackupEntry(entryName) == BackupEntryKind.photo) {
+        await encoder.addFile(entity, entryName);
       }
-      return await use(archive.files);
-    } finally {
-      await input.close();
     }
   }
+  await encoder.close();
+}
 
-  BackupManifest _inspect(List<ArchiveFile> entries) {
-    if (entries.length > maxBackupEntries) throw const BackupException(BackupProblem.tooLarge);
-    ArchiveFile? manifestEntry;
-    var hasDatabase = false;
-    var total = 0;
-    for (final entry in entries) {
-      if (entry.isSymbolicLink) throw const BackupException(BackupProblem.unsafeEntry);
-      if (!entry.isFile) {
-        if (isIgnorableDirectoryEntry(entry.name)) continue;
-        throw const BackupException(BackupProblem.unsafeEntry);
-      }
-      final kind = classifyBackupEntry(entry.name);
-      if (kind == null) throw const BackupException(BackupProblem.unsafeEntry);
-      total += entry.size;
-      if (total > maxBackupBytes) throw const BackupException(BackupProblem.tooLarge);
-      switch (kind) {
-        case BackupEntryKind.manifest:
-          manifestEntry = entry;
-        case BackupEntryKind.database:
-          hasDatabase = true;
-        case BackupEntryKind.photo:
-          break;
-      }
-    }
-    if (manifestEntry == null || !hasDatabase || manifestEntry.size > maxManifestBytes) {
-      throw const BackupException(BackupProblem.notABackup);
-    }
-    final String text;
+T _withArchive<T>(String path, T Function(List<ArchiveFile> entries) use) {
+  final input = InputFileStream(path);
+  try {
+    final Archive archive;
     try {
-      text = utf8.decode(manifestEntry.readBytes() ?? const []);
-    } on FormatException {
-      throw const BackupException(BackupProblem.notABackup);
-    }
-    return BackupManifest.decode(text, currentSchemaVersion: _db.schemaVersion);
-  }
-
-  Future<void> _extract(List<ArchiveFile> entries, File database, Directory photos) async {
-    var written = 0;
-    for (final entry in entries) {
-      if (!entry.isFile) continue;
-      final File target;
-      switch (classifyBackupEntry(entry.name)) {
-        case BackupEntryKind.database:
-          target = database;
-        case BackupEntryKind.photo:
-          target = File(p.join(photos.path, entry.name.substring(backupPhotosPrefix.length)));
-        case BackupEntryKind.manifest || null:
-          continue;
-      }
-      final output = OutputFileStream(target.path);
-      try {
-        entry.writeContent(output);
-      } on Object {
-        throw const BackupException(BackupProblem.damaged);
-      } finally {
-        await output.close();
-      }
-      written += await target.length();
-      if (written > maxBackupBytes) throw const BackupException(BackupProblem.tooLarge);
-    }
-  }
-
-  Future<void> _checkStagedDatabase(File file) async {
-    final current = _db.schemaVersion;
-    final staged = AppDatabase(
-      NativeDatabase(
-        file,
-        setup: (raw) {
-          final version = raw.select('PRAGMA user_version').first.values.first;
-          if (version is! int || version < 1) throw const BackupException(BackupProblem.damaged);
-          if (version > current) throw const BackupException(BackupProblem.newerVersion);
-        },
-      ),
-    );
-    try {
-      final check = await staged.customSelect('PRAGMA integrity_check').getSingle();
-      if (check.data.values.first != 'ok') throw const BackupException(BackupProblem.damaged);
-      await staged.select(staged.items).get();
-      await staged.select(staged.upkeepLog).get();
-    } on BackupException {
-      rethrow;
+      archive = ZipDecoder().decodeStream(input, verify: true);
     } on Object {
+      throw const BackupException(BackupProblem.notABackup);
+    }
+    return use(archive.files);
+  } finally {
+    input.closeSync();
+  }
+}
+
+BackupManifest _inspectArchive(String path, int currentSchemaVersion) =>
+    _withArchive(path, (entries) => _inspect(entries, currentSchemaVersion));
+
+BackupManifest _inspect(List<ArchiveFile> entries, int currentSchemaVersion) {
+  if (entries.length > maxBackupEntries) throw const BackupException(BackupProblem.tooLarge);
+  ArchiveFile? manifestEntry;
+  var hasDatabase = false;
+  var total = 0;
+  for (final entry in entries) {
+    if (entry.isSymbolicLink) throw const BackupException(BackupProblem.unsafeEntry);
+    if (!entry.isFile) {
+      if (isIgnorableDirectoryEntry(entry.name)) continue;
+      throw const BackupException(BackupProblem.unsafeEntry);
+    }
+    final kind = classifyBackupEntry(entry.name);
+    if (kind == null) throw const BackupException(BackupProblem.unsafeEntry);
+    if (entry.size < 0) throw const BackupException(BackupProblem.damaged);
+    total += entry.size;
+    if (total > maxBackupBytes) throw const BackupException(BackupProblem.tooLarge);
+    switch (kind) {
+      case BackupEntryKind.manifest:
+        manifestEntry = entry;
+      case BackupEntryKind.database:
+        hasDatabase = true;
+      case BackupEntryKind.photo:
+        break;
+    }
+  }
+  if (manifestEntry == null || !hasDatabase || manifestEntry.size > maxManifestBytes) {
+    throw const BackupException(BackupProblem.notABackup);
+  }
+  final String text;
+  try {
+    text = utf8.decode(manifestEntry.readBytes() ?? const []);
+  } on Object {
+    throw const BackupException(BackupProblem.notABackup);
+  }
+  return BackupManifest.decode(text, currentSchemaVersion: currentSchemaVersion);
+}
+
+List<String> _unpackArchive(String archivePath, String stagingPath, int currentSchemaVersion) =>
+    _withArchive(archivePath, (entries) {
+      _inspect(entries, currentSchemaVersion);
+      final photos = Directory(p.join(stagingPath, AppStorage.photosDirectoryName))
+        ..createSync(recursive: true);
+      final names = <String>[];
+      var written = 0;
+      for (final entry in entries) {
+        if (!entry.isFile) continue;
+        final String target;
+        switch (classifyBackupEntry(entry.name)) {
+          case BackupEntryKind.database:
+            target = p.join(stagingPath, backupDatabaseName);
+          case BackupEntryKind.photo:
+            final name = entry.name.substring(backupPhotosPrefix.length);
+            target = p.join(photos.path, name);
+            names.add(name);
+          case BackupEntryKind.manifest || null:
+            continue;
+        }
+        if (written + entry.size > maxBackupBytes) throw const BackupException(BackupProblem.tooLarge);
+        final output = OutputFileStream(target);
+        try {
+          entry.writeContent(output);
+        } on Object {
+          throw const BackupException(BackupProblem.damaged);
+        } finally {
+          output.closeSync();
+        }
+        final length = File(target).lengthSync();
+        if (length != entry.size) throw const BackupException(BackupProblem.damaged);
+        written += length;
+      }
+      return names;
+    });
+
+Future<void> _checkStagedDatabase(String path, int currentSchemaVersion) async {
+  final staged = AppDatabase(
+    NativeDatabase(
+      File(path),
+      setup: (raw) {
+        final version = raw.select('PRAGMA user_version').first.values.first;
+        if (version is! int || version < 1) throw const BackupException(BackupProblem.damaged);
+        if (version > currentSchemaVersion) throw const BackupException(BackupProblem.newerVersion);
+        final check = raw.select('PRAGMA integrity_check').first.values.first;
+        if (check != 'ok') throw const BackupException(BackupProblem.damaged);
+      },
+    ),
+  );
+  try {
+    await staged.select(staged.items).get();
+    await staged.select(staged.upkeepLog).get();
+    final views = await staged
+        .customSelect("SELECT name FROM sqlite_master WHERE type <> 'table' AND type <> 'index'")
+        .get();
+    final tables = {for (final table in staged.allTables) table.actualTableName};
+    if (views.any((row) => tables.contains(row.read<String>('name')))) {
       throw const BackupException(BackupProblem.damaged);
-    } finally {
-      await staged.close();
     }
-  }
-
-  Future<void> _swapPhotos(AppStorage storage, Directory stagedPhotos) async {
-    final live = storage.photosDirectory;
-    final old = Directory(p.join(storage.rootDirectory.path, _oldPhotosName));
-    if (await old.exists()) await old.delete(recursive: true);
-    if (await live.exists()) await live.rename(old.path);
-    try {
-      await stagedPhotos.rename(live.path);
-    } on Object {
-      if (await old.exists() && !await live.exists()) await old.rename(live.path);
-      rethrow;
-    }
-    if (await old.exists()) await old.delete(recursive: true);
+  } on BackupException {
+    rethrow;
+  } on Object {
+    throw const BackupException(BackupProblem.damaged);
+  } finally {
+    await staged.close();
   }
 }
 

@@ -149,10 +149,10 @@ Code is organised by feature: `home`, `items`, `loans`, `upkeep`, `reminders`, `
   (`VACUUM INTO`, so writes in progress cannot tear it), the photos under `photos/` and `manifest.json`
   (app name, format, app version, schema version, date), shared through the system share sheet. The date of
   the last shared export is remembered for Settings and the Start reminder.
-- **Import**: pick a ZIP (copied into app storage with a 1 GB cap), check every entry and the manifest, show
-  the backup date and confirm "this replaces current data". Then extract into a staging folder, open and
-  migrate the staged database, run an integrity check, replace every table in one transaction (columns
-  matched by name) and swap the photo folder. A rejected or failing import leaves the current data as it was
+- **Import**: pick a ZIP (refused over 1 GB; the picker's cached copy is removed), check every entry and the
+  manifest, show the backup date and confirm "this replaces current data". Then extract into a staging
+  folder, open and migrate the staged database, run an integrity check, add the photos and replace every
+  table in one transaction (columns matched by name). A rejected or failing import leaves the current data as it was
   and says why (not a backup, unexpected files, too large, newer version, damaged).
 - Android Auto Backup is disabled explicitly (`allowBackup=false`) so expectations are clear: the export is
   the backup. `file_picker` adds no permissions (system document picker).
@@ -190,9 +190,12 @@ Code is organised by feature: `home`, `items`, `loans`, `upkeep`, `reminders`, `
   photos are downscaled on import (max 1600 px, JPEG 80).
 - Queries filter on indexed columns; search is limited to 50 rows per group and ordered before the limit.
 - Backup import is untrusted input: reject entries with absolute paths or `..` (zip-slip), accept only the
-  expected files (`shednote.sqlite`, `manifest.json`, `photos/<name>.<jpg|jpeg|png|webp>`), cap total size,
-  validate the manifest and schema version, restore into a staging directory and swap only after the
-  database opens; the old data stays until then.
+  expected files (`shednote.sqlite`, `manifest.json`, `photos/<name>.<jpg|jpeg|png|webp|heic|heif|gif>`), cap
+  sizes (declared and actual), validate the manifest and schema version, extract into a staging directory
+  off the UI isolate, check and migrate the staged database, keep only photo paths that name a restored
+  photo, and replace the tables in one transaction; the old data stays until the commit. Photos are added
+  beside the current ones (unique names) and unreferenced files are removed after the commit or on the next
+  start, so a crash never loses data.
 - Photos are referenced only by relative paths inside app storage; nothing outside app storage is read
   except files the user explicitly picks.
 
@@ -247,7 +250,12 @@ Kept up to date while working, so the remaining work is always written down.
     integrity check, one-transaction restore, photo folder swap; clear messages for each problem
   - [x] Settings: export with the last-backup date, restore with confirmation; Start reminder card
   - [x] unit and widget tests (round trip incl. photos, rejected archives leave data untouched)
-  - [ ] review, PR and merge (after stage 6)
+  - [x] review fixes: restore keeps returned loans of deleted items, photo paths limited to restored photos
+    (and photo storage never reads or deletes outside `photos/`), negative zip64 sizes rejected and CRC checked,
+    unpacking and the database check off the UI isolate, crash-safe photo handling, picker size check and
+    cache cleanup, discard on every exit
+  - [ ] PR and merge (after stage 6)
+  - [ ] later: read the entry count before building the entry list (memory cap on huge archives)
 - [ ] Stage 7 release: app icon and a monochrome notification icon;
   R8 release build; release workflow on tag `v*` publishing a pre-release APK; README (stack, features,
   screenshots, install); tag `v0.9.0-beta.1`
