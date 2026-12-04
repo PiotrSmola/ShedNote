@@ -1,5 +1,5 @@
 // Widget tests for the Start tab: date at the top, counts that open their tab, the attention list, five
-// pro tips, the first-run welcome and the side rail on wide screens.
+// pro tips, the first-run welcome, the backup reminder and the side rail on wide screens.
 
 import 'dart:math';
 
@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shednote/src/app/app.dart';
+import 'package:shednote/src/features/backup/ui/backup_actions.dart';
 import 'package:shednote/src/features/home/application/home_providers.dart';
 import 'package:shednote/src/features/items/data/items_repository.dart';
 import 'package:shednote/src/features/loans/data/loans_repository.dart';
@@ -74,5 +75,31 @@ void main() {
 
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
+  });
+
+  testWidgets('the backup reminder shows only when a backup is due and leaves no slot otherwise', (
+    tester,
+  ) async {
+    final due = await TestHarness.create(preferences: {'language': 'english'});
+    await ItemsRepository(
+      due.database,
+      clock: () => due.now,
+    ).insert(name: 'Spade', homePlace: 'Shed', note: '');
+    await tester.pumpWidget(_app(due));
+    await tester.pumpAndSettle();
+    expect(find.text('No backup yet'), findsOneWidget);
+    expect(find.text('Back up now'), findsOneWidget);
+
+    final recent = await TestHarness.create(
+      preferences: {'language': 'english', 'lastBackupAt': DateTime(2026, 5, 1).toUtc().toIso8601String()},
+    );
+    await ItemsRepository(
+      recent.database,
+      clock: () => recent.now,
+    ).insert(name: 'Spade', homePlace: 'Shed', note: '');
+    await tester.pumpWidget(_app(recent));
+    await tester.pumpAndSettle();
+    expect(find.text('No backup yet'), findsNothing);
+    expect(find.byType(BackupReminderCard), findsNothing);
   });
 }

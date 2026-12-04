@@ -1,11 +1,15 @@
-// App-wide Riverpod providers for infrastructure: storage, database, photos, reminders, paper output and
-// preferences. Values that need async setup are created in main() and injected through overrides.
+// App-wide Riverpod providers for infrastructure: storage, database, photos, reminders, paper output, file
+// sharing and picking, app version and preferences. Values that need async setup are created in main() and
+// injected through overrides.
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'database/app_database.dart';
+import 'files/document_picker.dart';
+import 'files/file_sharer.dart';
 import 'notifications/reminder_scheduler.dart';
 import 'paper/paper_output.dart';
 import 'photos/photo_cleanup.dart';
@@ -40,6 +44,12 @@ final reminderSchedulerProvider = Provider<ReminderScheduler>((ref) => LocalNoti
 final paperOutputProvider = Provider<PaperOutput>((ref) => SystemPaperOutput());
 
 final paperStyleProvider = FutureProvider<PaperStyle>((ref) => PaperStyle.load(rootBundle));
+
+final fileSharerProvider = Provider<FileSharer>((ref) => SystemFileSharer());
+
+final documentPickerProvider = Provider<DocumentPicker>((ref) => SystemDocumentPicker());
+
+final appVersionProvider = FutureProvider<String>((ref) async => (await PackageInfo.fromPlatform()).version);
 
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 

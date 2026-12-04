@@ -115,7 +115,9 @@ Future<void> _seedBoards(WidgetTester tester, TestHarness harness, bool polish) 
 }
 
 Future<TestHarness> _seeded(String language) async {
-  final harness = await TestHarness.create(preferences: {'language': language});
+  final harness = await TestHarness.create(
+    preferences: {'language': language, 'lastBackupAt': DateTime.utc(2026, 5, 2).toIso8601String()},
+  );
   final items = ItemsRepository(harness.database, clock: () => harness.now);
   final loans = LoansRepository(harness.database);
   final polish = language == 'polish';

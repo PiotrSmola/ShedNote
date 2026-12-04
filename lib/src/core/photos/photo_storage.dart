@@ -1,5 +1,5 @@
 // Copies picked photos into app storage, resolves stored relative paths and removes files that are no
-// longer referenced by any record.
+// longer referenced by any record. Paths that point outside the photos folder are never read or deleted.
 
 import 'dart:io';
 
@@ -36,10 +36,20 @@ class PhotoStorage {
     return relativePath;
   }
 
-  File resolve(String relativePath) => _storage.resolve(relativePath);
+  static const String _missingName = '.missing';
+
+  bool isInsidePhotos(String relativePath) {
+    if (p.isAbsolute(relativePath)) return false;
+    final full = p.normalize(p.join(_storage.rootDirectory.path, relativePath));
+    return p.isWithin(_storage.photosDirectory.path, full);
+  }
+
+  File resolve(String relativePath) => isInsidePhotos(relativePath)
+      ? _storage.resolve(relativePath)
+      : File(p.join(_storage.photosDirectory.path, _missingName));
 
   Future<void> delete(String? relativePath) async {
-    if (relativePath == null) return;
+    if (relativePath == null || !isInsidePhotos(relativePath)) return;
     final file = _storage.resolve(relativePath);
     if (await file.exists()) {
       await file.delete();

@@ -145,12 +145,17 @@ Code is organised by feature: `home`, `items`, `loans`, `upkeep`, `reminders`, `
 
 ## 6. Backup (v1, not later)
 
-- **Export**: ZIP with `shednote.sqlite`, `photos/`, `manifest.json` (app version, schema version, date),
-  shared through the system share sheet.
-- **Import**: pick a ZIP, validate the manifest and schema version, confirm "this replaces current data",
-  replace DB and photos, reopen the database.
+- **Export**: ZIP named `shednote-backup-YYYY-MM-DD.zip` with a consistent copy of the database
+  (`VACUUM INTO`, so writes in progress cannot tear it), the photos under `photos/` and `manifest.json`
+  (app name, format, app version, schema version, date), shared through the system share sheet. The date of
+  the last shared export is remembered for Settings and the Start reminder.
+- **Import**: pick a ZIP (refused over 1 GB; the picker's cached copy is removed), check every entry and the
+  manifest, show the backup date and confirm "this replaces current data". Then extract into a staging
+  folder, open and migrate the staged database, run an integrity check, add the photos and replace every
+  table in one transaction (columns matched by name). A rejected or failing import leaves the current data as it was
+  and says why (not a backup, unexpected files, too large, newer version, damaged).
 - Android Auto Backup is disabled explicitly (`allowBackup=false`) so expectations are clear: the export is
-  the backup.
+  the backup. `file_picker` adds no permissions (system document picker).
 
 ## 7. Build order and acceptance criteria
 
@@ -185,9 +190,12 @@ Code is organised by feature: `home`, `items`, `loans`, `upkeep`, `reminders`, `
   photos are downscaled on import (max 1600 px, JPEG 80).
 - Queries filter on indexed columns; search is limited to 50 rows per group and ordered before the limit.
 - Backup import is untrusted input: reject entries with absolute paths or `..` (zip-slip), accept only the
-  expected files (`shednote.sqlite`, `manifest.json`, `photos/<name>.<jpg|jpeg|png|webp>`), cap total size,
-  validate the manifest and schema version, restore into a staging directory and swap only after the
-  database opens; the old data stays until then.
+  expected files (`shednote.sqlite`, `manifest.json`, `photos/<name>.<jpg|jpeg|png|webp|heic|heif|gif>`), cap
+  sizes (declared and actual), validate the manifest and schema version, extract into a staging directory
+  off the UI isolate, check and migrate the staged database, keep only photo paths that name a restored
+  photo, and replace the tables in one transaction; the old data stays until the commit. Photos are added
+  beside the current ones (unique names) and unreferenced files are removed after the commit or on the next
+  start, so a crash never loses data.
 - Photos are referenced only by relative paths inside app storage; nothing outside app storage is read
   except files the user explicitly picks.
 
@@ -226,7 +234,8 @@ Kept up to date while working, so the remaining work is always written down.
   - [x] unit, widget and screenshot tests
   - [x] review fixes: keep shown notifications, no VIBRATE, finished one-offs stay finished, robust
     permission and scheduling, v2→v3 migration test
-  - [ ] PR and merge; verify notifications on a phone during manual beta testing
+  - [x] PR and merge (#6)
+  - [ ] verify notifications on a phone during manual beta testing
 - [ ] Stage 6 paper (branch `feat/stage-6-paper`):
   - [x] shared print style (embedded fonts with Polish letters, palette colours) and paper output (print, share, PDF→PNG)
   - [x] loan slip: A6 sheet with a QR code holding the same text, shared as PNG from the loan details
@@ -235,9 +244,20 @@ Kept up to date while working, so the remaining work is always written down.
   - [x] review fixes: slip grows with its content (QR, hint and footer always fit), QR text capped with a
     quiet zone, PNGs on a white background, long table cells capped, up to 500 pages, page numbers via ARB,
     one paper job at a time
-  - [ ] PR and merge (after stage 5)
-- [ ] Stage 7 release: backup export/import (safe ZIP incl. upkeep tables, last-backup date for the Start
-  reminder); app icon and a monochrome notification icon;
+  - [x] PR and merge (#7)
+- [ ] Stage 7 backup (branch `feat/stage-7-backup`):
+  - [x] export: consistent database copy, photos and manifest in a dated ZIP, shared; last-backup date kept
+  - [x] import: untrusted ZIP checks (zip-slip, links, unknown files, size, manifest, schema), staging,
+    integrity check, one-transaction restore, photo folder swap; clear messages for each problem
+  - [x] Settings: export with the last-backup date, restore with confirmation; Start reminder card
+  - [x] unit and widget tests (round trip incl. photos, rejected archives leave data untouched)
+  - [x] review fixes: restore keeps returned loans of deleted items, photo paths limited to restored photos
+    (and photo storage never reads or deletes outside `photos/`), negative zip64 sizes rejected and CRC checked,
+    unpacking and the database check off the UI isolate, crash-safe photo handling, picker size check and
+    cache cleanup, discard on every exit
+  - [ ] PR and merge (after stage 6)
+  - [ ] later: read the entry count before building the entry list (memory cap on huge archives)
+- [ ] Stage 7 release: app icon and a monochrome notification icon;
   R8 release build; release workflow on tag `v*` publishing a pre-release APK; README (stack, features,
   screenshots, install); tag `v0.9.0-beta.1`
 - [ ] Release housekeeping: delete merged branches

@@ -634,5 +634,47 @@
         "type": "int"
       }
     }
-  }
+  },
+  "settingsBackup": "Backup",
+  "backupExport": "Export backup",
+  "backupNever": "Last backup: never",
+  "backupLast": "Last backup: {date}",
+  "@backupLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupImport": "Restore from backup",
+  "backupImportHint": "Replaces everything on this phone with the backup.",
+  "backupConfirmTitle": "Restore this backup?",
+  "backupConfirmBody": "Everything currently in ShedNote will be replaced by the backup from {date}. This cannot be undone.",
+  "@backupConfirmBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupConfirmAction": "Restore",
+  "backupWorking": "Working on it…",
+  "backupRestored": "Backup restored.",
+  "backupExportFailed": "Could not create the backup.",
+  "backupErrorNotBackup": "This file is not a ShedNote backup.",
+  "backupErrorUnsafe": "The backup contains unexpected files and was not restored.",
+  "backupErrorTooLarge": "The backup is too large to restore.",
+  "backupErrorNewer": "This backup comes from a newer version of ShedNote. Update the app first.",
+  "backupErrorDamaged": "The backup is damaged and was not restored. Your data is unchanged.",
+  "homeBackupNever": "No backup yet",
+  "homeBackupOld": "{days, plural, =1{Last backup 1 day ago} other{Last backup {days} days ago}}",
+  "@homeBackupOld": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeBackupHint": "Everything lives only on this phone. Export a backup and keep it somewhere safe.",
+  "homeBackupAction": "Back up now"
 }
