@@ -9,6 +9,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/search/fold_for_search.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/readable_width.dart';
 import '../../../core/widgets/stored_photo.dart';
 import '../../circuits/ui/board_screen.dart';
 import '../../circuits/ui/widgets/board_photo_viewer.dart';
@@ -70,9 +71,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
         ],
       ),
-      body: _query.isEmpty
-          ? EmptyState(icon: Icons.search, message: l10n.searchPrompt)
-          : _SearchResults(query: _query, rawQuery: _controller.text.trim()),
+      body: ReadableWidth(
+        child: _query.isEmpty
+            ? EmptyState(icon: Icons.search, message: l10n.searchPrompt)
+            : _SearchResults(query: _query, rawQuery: _controller.text.trim()),
+      ),
     );
   }
 }
@@ -158,10 +161,11 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
               subtitle: Text(
                 [
                   l10n.searchCircuitOn(hit.circuit.number, hit.board.name),
+                  if (hit.circuit.area.isNotEmpty) hit.circuit.area,
                   if (hit.circuit.feeds.isNotEmpty) hit.circuit.feeds,
                 ].join('\n'),
               ),
-              isThreeLine: hit.circuit.feeds.isNotEmpty,
+              isThreeLine: hit.circuit.feeds.isNotEmpty || hit.circuit.area.isNotEmpty,
               onTap: () =>
                   Navigator.of(context)
                       .push(BoardScreen.route(hit.board.id, highlightCircuitId: hit.circuit.id)),

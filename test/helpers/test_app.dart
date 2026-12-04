@@ -13,10 +13,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shednote/src/app/app.dart';
 import 'package:shednote/src/app/feature_overrides.dart';
 import 'package:shednote/src/core/database/app_database.dart';
+import 'package:shednote/src/core/photos/photo_cropper.dart';
 import 'package:shednote/src/core/photos/photo_picker.dart';
 import 'package:shednote/src/core/providers.dart';
 import 'package:shednote/src/core/sharing/text_sharer.dart';
 import 'package:shednote/src/core/storage/app_storage.dart';
+import 'package:shednote/src/core/theme/app_colors.dart';
 import 'package:shednote/src/core/theme/app_theme.dart';
 import 'package:shednote/src/features/loans/application/loans_providers.dart';
 
@@ -37,9 +39,24 @@ AppStorage createTestStorage() {
 
 class FakePhotoPicker implements PhotoPicker {
   String? nextPath;
+  Object? error;
 
   @override
-  Future<String?> pick(PhotoSource source) async => nextPath;
+  Future<String?> pick(PhotoSource source) async {
+    if (error case final error?) throw error;
+    return nextPath;
+  }
+}
+
+class FakePhotoCropper implements PhotoCropper {
+  final List<String> requests = [];
+  String? Function(String sourcePath) result = (sourcePath) => sourcePath;
+
+  @override
+  Future<String?> crop(String sourcePath, CropAppearance style) async {
+    requests.add(sourcePath);
+    return result(sourcePath);
+  }
 }
 
 class FakeTextSharer implements TextSharer {
@@ -56,6 +73,7 @@ class TestHarness {
   final AppStorage storage;
   final SharedPreferences preferences;
   final FakePhotoPicker picker = FakePhotoPicker();
+  final FakePhotoCropper cropper = FakePhotoCropper();
   final FakeTextSharer sharer = FakeTextSharer();
   DateTime now = DateTime(2026, 5, 10, 12);
 
@@ -75,6 +93,7 @@ class TestHarness {
     appStorageProvider.overrideWithValue(storage),
     sharedPreferencesProvider.overrideWithValue(preferences),
     photoPickerProvider.overrideWithValue(picker),
+    photoCropperProvider.overrideWithValue(cropper),
     clockProvider.overrideWithValue(() => now),
     textSharerProvider.overrideWithValue(sharer),
     ...featureOverrides,
@@ -91,11 +110,17 @@ class TestHarness {
   Widget screen(Widget child, {Locale locale = const Locale('en')}) => ProviderScope(
     overrides: overrides,
     child: MaterialApp(
-      theme: buildAppTheme(),
+      theme: buildAppTheme(AppPalette.light),
       locale: locale,
       supportedLocales: const [Locale('en'), Locale('pl')],
       localizationsDelegates: ShedNoteApp.localizationsDelegates,
       home: child,
     ),
   );
+}
+
+Future<void> openTab(WidgetTester tester, String label) async {
+  final navigation = find.byWidgetPredicate((widget) => widget is NavigationBar || widget is NavigationRail);
+  await tester.tap(find.descendant(of: navigation, matching: find.text(label)));
+  await tester.pumpAndSettle();
 }

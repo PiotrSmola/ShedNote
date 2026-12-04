@@ -15,6 +15,10 @@ abstract final class AppSpacing {
   static const double chipHorizontal = 12;
   static const double chipVertical = 6;
   static const double chipIcon = 18;
+  static const double countTileMinWidth = 150;
+  static const double festiveSprigWidth = 120;
+  static const double festiveSprigHeight = 80;
+  static const double festiveGarland = 32;
 
   static const double radiusSm = 6;
   static const double radiusMd = 10;

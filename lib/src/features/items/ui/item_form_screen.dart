@@ -1,4 +1,4 @@
-// Form for adding or editing an item: name, home place with suggestions, note and optional photo.
+// Form for adding or editing an item: name, home place with suggestions, note, optional icon and photo.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,8 +10,12 @@ import '../../../core/photos/photo_change.dart';
 import '../../../core/photos/photo_storage.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/photo_field.dart';
+import '../../../core/widgets/readable_width.dart';
 import '../application/items_providers.dart';
 import '../domain/item_draft.dart';
+import '../domain/item_symbol.dart';
+import 'widgets/item_symbol_picker.dart';
+import 'widgets/item_symbols.dart';
 import 'widgets/place_field.dart';
 
 class ItemFormScreen extends ConsumerStatefulWidget {
@@ -32,6 +36,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   late final TextEditingController _place;
   late final TextEditingController _note;
   PhotoChange _photo = const KeepPhoto();
+  ItemSymbol? _symbol;
   bool _saving = false;
 
   @override
@@ -40,6 +45,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     _name = TextEditingController(text: widget.item?.name);
     _place = TextEditingController(text: widget.item?.homePlace);
     _note = TextEditingController(text: widget.item?.note);
+    _symbol = ItemSymbol.fromKey(widget.item?.icon);
   }
 
   @override
@@ -60,7 +66,13 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       final id = await ref
           .read(itemEditorProvider)
           .save(
-            ItemDraft(name: _name.text, homePlace: _place.text, note: _note.text, photo: _photo),
+            ItemDraft(
+              name: _name.text,
+              homePlace: _place.text,
+              note: _note.text,
+              photo: _photo,
+              symbol: _symbol,
+            ),
             id: widget.item?.id,
           );
       if (mounted) navigator.pop(id);
@@ -91,44 +103,48 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
             const SizedBox(width: AppSpacing.sm),
           ],
         ),
-        body: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
-              TextFormField(
-                controller: _name,
-                autofocus: widget.item == null,
-                textCapitalization: TextCapitalization.sentences,
-                maxLength: FieldLimits.shortText,
-                decoration: InputDecoration(
-                  labelText: l10n.itemNameLabel,
-                  hintText: l10n.itemNameHint,
-                  counterText: '',
+        body: ReadableWidth(
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              children: [
+                TextFormField(
+                  controller: _name,
+                  autofocus: widget.item == null,
+                  textCapitalization: TextCapitalization.sentences,
+                  maxLength: FieldLimits.shortText,
+                  decoration: InputDecoration(
+                    labelText: l10n.itemNameLabel,
+                    hintText: l10n.itemNameHint,
+                    counterText: '',
+                  ),
+                  validator: (value) => (value ?? '').trim().isEmpty ? l10n.itemNameRequired : null,
                 ),
-                validator: (value) => (value ?? '').trim().isEmpty ? l10n.itemNameRequired : null,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              PlaceField(controller: _place),
-              const SizedBox(height: AppSpacing.md),
-              TextFormField(
-                controller: _note,
-                minLines: 2,
-                maxLines: 5,
-                textCapitalization: TextCapitalization.sentences,
-                maxLength: FieldLimits.longText,
-                decoration: InputDecoration(labelText: l10n.itemNoteLabel, counterText: ''),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              PhotoField(
-                storedPath: widget.item?.photoPath,
-                change: _photo,
-                onChanged: (change) => setState(() => _photo = change),
-                placeholderIcon: Icons.handyman_outlined,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.actionSave)),
-            ],
+                const SizedBox(height: AppSpacing.md),
+                PlaceField(controller: _place),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: _note,
+                  minLines: 2,
+                  maxLines: 5,
+                  textCapitalization: TextCapitalization.sentences,
+                  maxLength: FieldLimits.longText,
+                  decoration: InputDecoration(labelText: l10n.itemNoteLabel, counterText: ''),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                ItemSymbolField(symbol: _symbol, onChanged: (symbol) => setState(() => _symbol = symbol)),
+                const SizedBox(height: AppSpacing.lg),
+                PhotoField(
+                  storedPath: widget.item?.photoPath,
+                  change: _photo,
+                  onChanged: (change) => setState(() => _photo = change),
+                  placeholderIcon: iconForSymbol(_symbol),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.actionSave)),
+              ],
+            ),
           ),
         ),
       ),

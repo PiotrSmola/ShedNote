@@ -150,11 +150,19 @@ Future<TestHarness> _seeded(String language) async {
   return harness;
 }
 
-Future<void> _pumpPhone(WidgetTester tester, TestHarness harness, {double textScale = 1}) async {
-  tester.view.physicalSize = const Size(1080, 2340);
+Future<void> _pumpPhone(
+  WidgetTester tester,
+  TestHarness harness, {
+  double textScale = 1,
+  Size physicalSize = const Size(1080, 2340),
+  List<ui.DisplayFeature> features = const [],
+}) async {
+  tester.view.physicalSize = physicalSize;
+  tester.view.displayFeatures = features;
   tester.view.devicePixelRatio = 2.75;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   debugDisableShadows = false;
+  addTearDown(() => debugDisableShadows = true);
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(RepaintBoundary(key: _boundary, child: harness.app()));
@@ -183,10 +191,14 @@ void main() {
     testWidgets('$language walkthrough', skip: !_enabled, (tester) async {
       final empty = await TestHarness.create(preferences: {'language': language});
       await _pumpPhone(tester, empty);
+      await _shot(tester, '${code}_00_start_empty');
+      await openTab(tester, polish ? 'Rzeczy' : 'Items');
       await _shot(tester, '${code}_01_items_empty');
 
       final harness = await _seeded(language);
       await _pumpPhone(tester, harness);
+      await _shot(tester, '${code}_00_start');
+      await openTab(tester, polish ? 'Rzeczy' : 'Items');
       await _shot(tester, '${code}_02_items');
 
       await tester.tap(find.text(polish ? 'Wyrzynarka' : 'Jigsaw'));
@@ -203,7 +215,7 @@ void main() {
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text(polish ? 'Pożyczki' : 'Loans').last);
+      await openTab(tester, polish ? 'Pożyczki' : 'Loans');
       await _shot(tester, '${code}_05_loans_lent_out');
       await tester.tap(find.text(polish ? 'U mnie' : 'Borrowed'));
       await _shot(tester, '${code}_06_loans_borrowed');
@@ -223,7 +235,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await _seedBoards(tester, harness, polish);
-      await tester.tap(find.text(polish ? 'Obwody' : 'Circuits').last);
+      await openTab(tester, polish ? 'Obwody' : 'Circuits');
       await _shot(tester, '${code}_12_boards');
       await tester.tap(find.text(polish ? 'Dom – parter' : 'House – ground floor'));
       await _shot(tester, '${code}_13_board');
@@ -236,16 +248,90 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), polish ? 'pompa' : 'pump');
       await _shot(tester, '${code}_15_search_circuit');
-      debugDisableShadows = true;
     });
   }
 
   testWidgets('large text', skip: !_enabled, (tester) async {
     final harness = await _seeded('polish');
     await _pumpPhone(tester, harness, textScale: 2);
+    await _shot(tester, 'pl_10_start_text_200');
+    await openTab(tester, 'Rzeczy');
     await _shot(tester, 'pl_10_items_text_200');
     await tester.tap(find.text('Wyrzynarka'));
     await _shot(tester, 'pl_11_item_text_200');
-    debugDisableShadows = true;
+  });
+
+  testWidgets('festive theme', skip: !_enabled, (tester) async {
+    final harness = await _seeded('polish');
+    await harness.preferences.setBool('festive', true);
+    await _pumpPhone(tester, harness);
+    await _shot(tester, 'pl_40_start_festive');
+  });
+
+  testWidgets('festive dark theme', skip: !_enabled, (tester) async {
+    final harness = await _seeded('polish');
+    await harness.preferences.setBool('festive', true);
+    await harness.preferences.setString('theme', 'dark');
+    await _pumpPhone(tester, harness);
+    await _shot(tester, 'pl_41_start_festive_dark');
+  });
+
+  testWidgets('dark theme', skip: !_enabled, (tester) async {
+    final harness = await _seeded('polish');
+    await harness.preferences.setString('theme', 'dark');
+    await _pumpPhone(tester, harness);
+    await _shot(tester, 'pl_20_start_dark');
+    await openTab(tester, 'Rzeczy');
+    await _shot(tester, 'pl_21_items_dark');
+    await tester.tap(find.text('Wyrzynarka'));
+    await _shot(tester, 'pl_22_item_dark');
+  });
+
+  testWidgets('tablet landscape', skip: !_enabled, (tester) async {
+    final harness = await _seeded('english');
+    await _pumpPhone(tester, harness, physicalSize: const Size(2560, 1600));
+    await _shot(tester, 'en_30_start_tablet');
+    await _seedBoards(tester, harness, false);
+    await openTab(tester, 'Circuits');
+    await tester.tap(find.text('House – ground floor'));
+    await _shot(tester, 'en_31_board_tablet');
+  });
+
+  testWidgets('tablet list and details', skip: !_enabled, (tester) async {
+    final harness = await _seeded('english');
+    await _pumpPhone(tester, harness, physicalSize: const Size(2560, 1600));
+    await openTab(tester, 'Items');
+    await tester.tap(find.text('Jigsaw'));
+    await _shot(tester, 'en_32_items_tablet');
+  });
+
+  testWidgets('unfolded foldable with a hinge', skip: !_enabled, (tester) async {
+    final harness = await _seeded('polish');
+    const size = Size(2208, 1840);
+    const ratio = 2.75;
+    await _pumpPhone(
+      tester,
+      harness,
+      physicalSize: size,
+      features: [
+        ui.DisplayFeature(
+          bounds: Rect.fromLTWH(size.width / ratio / 2, 0, 0, size.height / ratio),
+          type: ui.DisplayFeatureType.fold,
+          state: ui.DisplayFeatureState.postureHalfOpened,
+        ),
+      ],
+    );
+    await openTab(tester, 'Rzeczy');
+    await tester.tap(find.text('Wyrzynarka'));
+    await _shot(tester, 'pl_51_items_fold');
+  });
+
+  testWidgets('phone in landscape', skip: !_enabled, (tester) async {
+    final harness = await _seeded('polish');
+    await _pumpPhone(tester, harness, physicalSize: const Size(2340, 1080));
+    await _shot(tester, 'pl_50_start_landscape');
+    await openTab(tester, 'Rzeczy');
+    await tester.tap(find.text('Dodaj rzecz'));
+    await _shot(tester, 'pl_52_item_form_landscape');
   });
 }

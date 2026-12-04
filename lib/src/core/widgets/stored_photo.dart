@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../providers.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
 class StoredPhoto extends ConsumerWidget {
@@ -38,12 +37,13 @@ class StoredPhoto extends ConsumerWidget {
         ? ref.watch(photoStorageProvider).resolve(relativePath!)
         : null;
 
+    final colors = Theme.of(context).colorScheme;
     final placeholder = Container(
       width: size,
       height: size ?? height,
-      color: AppColors.placeholder,
+      color: colors.surfaceContainerHighest,
       alignment: Alignment.center,
-      child: Icon(placeholderIcon, color: AppColors.graphiteMuted),
+      child: Icon(placeholderIcon, color: colors.onSurfaceVariant),
     );
 
     return ClipRRect(

@@ -31,7 +31,7 @@ BEGIN
 END''';
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   Future<Set<String>> referencedPhotoPaths() async {
     final itemPaths =
@@ -54,6 +54,12 @@ END''';
     onCreate: (m) async {
       await m.createAll();
       await customStatement(lentOutRequiresItemTrigger);
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(items, items.icon);
+        await m.addColumn(circuits, circuits.area);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

@@ -10,7 +10,7 @@ One person, one phone, data stored only on the device.
 
 ## 1. Navigation and features
 
-Bottom navigation with four tabs (icon + label). The app opens on **Start**. A search icon in every tab's
+Bottom navigation with five tabs (icon + label). The app opens on **Start**. A search icon in every tab's
 app bar opens the same global search. Settings are behind a gear icon.
 
 | Tab PL / EN | What the user sees | What the user can do |
@@ -19,6 +19,7 @@ app bar opens the same global search. Settings are behind a gear icon.
 | **Rzeczy / Items** | Alphabetical list of own items: name, thumbnail or icon, current location ("Garage · second drawer" or "With Mark"). | Add, open details, edit, change place, lend, mark returned, see loan history, delete. |
 | **Pożyczki / Loans** | Two segments: **Lent out** and **Borrowed**. Active entries first, finished ones in history. | Record a loan in both directions, optional due date, share a reminder, mark returned. |
 | **Obwody / Circuits** | List of switchboards ("House", "Garage"). A board shows its photo with numbered markers and the matching circuit list. | Add a board, describe circuits, place/move markers, find a circuit by room or device. |
+| **Przeglądy / Upkeep** | Recurring inspections and services: car inspection and insurance, gas boiler service, chimney sweep, fire extinguisher, water filter… sorted by the next due date, overdue first. | Add a schedule from a template or from scratch, mark it done (the next date moves by the interval), see the history, get notifications 7 days and 1 day before. |
 
 **Items.** Name and home place are required; photo, note and an **icon** are optional. The icon (about 40
 symbols: hand tools, power tools, garden, ladders, bikes, camping, kitchen, cleaning, electrical, plumbing,
@@ -32,8 +33,18 @@ not enter the item inventory. **Remind** on a lent-out loan opens the system sha
 in the UI language. Due date is shown in the list; past it, the entry shows "Overdue". No push notifications in
 v1 (no extra permissions).
 
+**Upkeep.** A schedule has a name, an icon, an optional place/object ("Kocioł w kotłowni", "Skoda
+Fabia"), an interval in months (or a single date with no repeat), the date it was last done, and a note.
+The next due date is the last date plus the interval; "Mark as done" records today (or a chosen date) in the
+history and moves the next date. Templates prefill common Polish household duties (car inspection 12 months,
+OC insurance 12, gas boiler service 12, chimney sweep inspection 12 — required by law at least once a year,
+fire extinguisher 12, smoke/CO detector battery 12, water filter 6, air-conditioning service 12, gutter
+cleaning 12). Notifications at 09:00 local time 7 days before and 1 day before the due date; they can be
+switched off in Settings. Loans with a due date get the same two reminders.
+
 **Circuits.** Add a board name and a photo. Tap on the photo to place a marker, name the circuit
-("Garden sockets") and optionally what it feeds ("pump, greenhouse lights"). Tapping a row highlights its
+("Garden sockets"), optionally the room or part of the house it covers ("Whole kitchen", "First floor",
+"Garage and workshop" — suggested from earlier entries) and what it feeds ("pump, greenhouse lights"). Tapping a row highlights its
 marker; tapping a marker selects its row. The photo is zoomable. Replacing the photo keeps all circuits but
 clears marker positions; unplaced circuits are labelled "Not placed" until positioned again.
 
@@ -42,8 +53,29 @@ circuit names/descriptions. Results grouped as Items / Loans / Circuits. Case- a
 (`garaz` finds "Garaż", `lopata` finds "Łopata"). A result opens the item, the loan or the board with the
 circuit highlighted.
 
+**Photos.** Every photo (items, switchboards) can come from the camera app or the gallery. After picking,
+an in-app crop and rotate step opens (uCrop activity via `image_cropper`), so a switchboard can be framed
+before markers are placed; an existing photo can be re-cropped from the form. Cropping a switchboard photo
+clears marker positions like any other photo change.
+
+**Paper and sharing.** A loan can be shared as a "loan slip" PNG with a QR code containing the same text
+(item, person, dates), readable by any phone camera without the app. A switchboard can be exported as an A4
+PDF (photo with markers + table: number, name, area, what it powers) or PNG, printed through the Android
+print dialog or shared. The item inventory can be exported as a PDF grouped by place. PDFs embed the app
+fonts so Polish letters print correctly.
+
+**Home.** Start shows the current date at the very top ("Środa, 3 grudnia 2026"), four count tiles (items, lent out, borrowed, upcoming upkeep) that open
+their tab, a "Needs attention" list (overdue or due within 7 days: loans and upkeep), quick actions (add
+item, lend, note a borrowed item, add upkeep), recently added items, and a backup reminder ("Last backup:
+never / 40 days ago") when the last export is older than 30 days, and a "Pro tips" section: 5 tips for the house, garden and DIY
+drawn at random from 50 (PL/EN, in the ARB files) on every app start. Items can be filtered by place with chips;
+a loan can be edited (person, dates, note; the item name for borrowed loans).
+
 **First run and settings.** Empty lists show one sentence and a button ("Add your first item"). Settings:
-language (**System / Polski / English**), theme (**System / Light / Dark**), backup (export / import), version, and a note that data lives only on
+language (**System / Polski / English**), theme (**System / Light / Dark**) with a **Festive** switch
+(a Christmas variant of the palette with hand-drawn vector decorations: a spruce sprig with baubles on the
+Start header and a light garland line; detailed but cheap to draw, no animation loops), reminders on/off,
+backup (export / import), version, and a note that data lives only on
 this phone. Demo data exists only behind a debug-only seed for screenshots; a fresh install starts empty.
 
 ## 2. Design and languages
@@ -59,6 +91,7 @@ is numbered markers on a real switchboard photo.
 | Lists | 16 dp margins, 48 dp thumbnails, name on line one, place/person on line two, neutral icon when no photo. |
 | Actions | One labelled primary action per screen. Edit/delete in the details menu. Delete asks for confirmation naming the entry. |
 | Accessibility | Touch targets ≥ 48 dp, system text scaling up to 200% without clipping (rows wrap instead of truncating), semantics labels for icons and markers, status always has a text label, every marker has a list counterpart, contrast ≥ 4.5:1 in both themes. |
+| Orientation and large screens | Portrait and landscape. Window sizes: compact < 600 dp (bottom bar), from 600 dp a `NavigationRail` (labels beside the icons from 1200 dp); when the content area is at least 720 dp wide, items, loans and upkeep show the list and the selected entry side by side, and Start uses two columns from 840 dp. Switchboards keep the full width for the photo. Forms, details, settings and search are capped at a readable 720 dp width and keep clear of display cutouts and the gesture area. Foldables and dual-screen devices (Galaxy Z Fold, Surface Duo): a vertical hinge or fold from `MediaQuery.displayFeatures` splits the two panes exactly at the hinge, so no content sits on it. Layouts depend only on the window size and aspect ratio in dp, not on the device model, so small phones, large phones, landscape, unfolded foldables and tablets each get the fitting layout (the app itself is Android-only). |
 | Screen edges | Edge-to-edge: content respects system insets (status bar, gesture/nav bar, display cutouts) through `Scaffold`/`SafeArea`; nothing interactive sits closer than 16 dp to a side edge, so rounded screen corners never cut content. |
 | App icon | Outline of an open notebook with a brick bookmark. |
 
@@ -73,7 +106,9 @@ User-entered names keep their original spelling.
 | App | Flutter stable, Dart, Material 3 with a custom ShedNote theme. `Navigator` + `IndexedStack` for tabs; a small app-level router for "open X from search". |
 | State | `flutter_riverpod` (no code generation). Providers expose drift streams. |
 | Data | SQLite via `drift` + `drift_flutter`, generated with `drift_dev` / `build_runner`. Versioned schema with explicit migrations. |
-| Photos & sharing | `image_picker` (max 1600 px, quality 80), `path_provider`, `share_plus`. Photos copied into the app documents dir; DB stores relative paths. |
+| Photos & sharing | `image_picker` (max 1600 px, quality 80), `image_cropper` (crop/rotate), `path_provider`, `share_plus`. Photos copied into the app documents dir; DB stores relative paths. |
+| Paper | `pdf` + `printing` (A4 sheets, Android print dialog), `qr_flutter` (loan slip QR). |
+| Reminders | `flutter_local_notifications` + `timezone` + `flutter_timezone`; inexact scheduling (no exact-alarm permission), rescheduled on app start and after every change. |
 | Backup | `archive` for a ZIP (database + photos + manifest), shared via `share_plus`, imported via `file_picker`. |
 | i18n & prefs | `flutter_localizations`, `intl`, `gen_l10n` with ARB files (PL/EN); `shared_preferences` for the language choice. |
 | Quality & release | `flutter_lints`, `flutter_test`, `integration_test`; GitHub Actions builds the signed APK (keystore in repository secrets). |
@@ -91,7 +126,10 @@ Code is organised by feature: `items`, `loans`, `circuits`, `search`, `settings`
     `CREATE UNIQUE INDEX loans_one_active_per_item ON loans(item_id) WHERE returned_at IS NULL`.
   - An item with an active loan cannot be deleted. Deleting an item keeps closed loans (item name snapshot).
 - **boards** — `id, name, photo_path, photo_width, photo_height, search_text, created_at`.
-- **circuits** — `id, board_id (FK, cascade), number, name, feeds, x, y (nullable, 0–1), search_text`.
+- **circuits** — `id, board_id (FK, cascade), number, name, area, feeds, x, y (nullable, 0–1), search_text`.
+- **items** gains `icon` (nullable symbol key) and **circuits** gains `area` in schema v2.
+- **upkeep_tasks** (v3) — `id, name, icon, subject, interval_months (nullable = one-off), next_due_at,
+  note, search_text, created_at`; **upkeep_log** (v3) — `id, task_id (FK, cascade), done_at, note`.
   - `x, y` are normalised to the **image itself** (after EXIF orientation), never to the screen.
     Screen position is derived from the `InteractiveViewer` transform.
 - **search_text** columns are filled on every write with `foldForSearch(...)` (lowercase + Polish letter
@@ -120,8 +158,10 @@ Code is organised by feature: `items`, `loans`, `circuits`, `search`, `settings`
 | **1. Items end-to-end** | Theme, navigation, PL/EN, database work. Add a jigsaw with a photo, restart, find it on its shelf. |
 | **2. Loans and search** | Lend the jigsaw to Mark, find it by "mark", share a reminder, mark returned. A ladder borrowed from a neighbour shows in "Borrowed". Double lending is blocked by the DB. `lopata` finds "Łopata". |
 | **3. Switchboards** | Add a photo, place a circuit, find it with "pump". The marker stays put when zooming and on portrait/landscape photos. |
-| **4. Polish: Home, themes, icons** | Start tab with summary and attention list; System/Light/Dark theme; item icons (schema v2 with migration test); 200% text and dark screenshots look right. |
-| **5. Backup and beta release** | Export → wipe → import restores everything. App icon. CI builds a release APK on a tag and attaches it to a GitHub pre-release (beta). README (EN) with install steps, PL/EN screenshots. |
+| **4. Polish** | Start tab; System/Light/Dark + Festive theme; item icons and circuit areas (schema v2 with migration test); photo crop; place filter; loan edit; 200% text, dark and festive screenshots look right. |
+| **5. Upkeep and reminders** | Add "Chimney sweep" from a template, mark it done, next date moves a year; notifications are scheduled 7 days and 1 day before (verified with a fake scheduler in tests and on a phone). |
+| **6. Paper and sharing** | Share a loan slip with a scannable QR; print a switchboard sheet and an inventory PDF with Polish letters. |
+| **7. Backup and beta release** | Export → wipe → import restores everything. App icon. CI builds a release APK on a tag and attaches it to a GitHub pre-release (beta). README (EN) with install steps, PL/EN screenshots. |
 
 ## 8. Pre-release checks
 
@@ -135,6 +175,10 @@ Code is organised by feature: `items`, `loans`, `circuits`, `search`, `settings`
 ## 9. Performance and security
 
 - No `INTERNET` permission in release builds; no network code at all. `allowBackup=false`.
+- Permissions: `POST_NOTIFICATIONS` (asked when the first reminder is created, Android 13+) and
+  `RECEIVE_BOOT_COMPLETED` (to restore scheduled reminders); nothing else.
+- Decorations are vector (`CustomPainter`/paths), drawn once and cached by a `RepaintBoundary`; no
+  animations running in the background, no large bitmaps.
 - Release APK built with R8 code shrinking and resource shrinking; split per ABI is not needed for a beta.
 - Lists are lazy (`ListView.builder`/`separated`); thumbnails decode at display size (`cacheWidth`);
   photos are downscaled on import (max 1600 px, JPEG 80).
@@ -148,24 +192,33 @@ Code is organised by feature: `items`, `loans`, `circuits`, `search`, `settings`
 
 ## 10. Out of scope for v1
 
-Considered for later: QR labels on boxes, warranty/purchase fields, due-date notifications.
+Considered for later: scanning QR labels on boxes, warranty/purchase fields.
 
-Multiple users or devices, sync, cloud, notifications, contacts access, tags or nested categories,
-quantities, iOS build.
+Multiple users or devices, sync, cloud, contacts access, tags or nested categories, quantities, iOS build.
 
 ## 11. Progress
 
 Kept up to date while working, so the remaining work is always written down.
 
 - [x] Stage 1: items, settings, CI (merged)
-- [x] Stage 2: loans, search, review fixes (PR #3)
-- [ ] Stage 3: circuits — boards list, board form, board screen with zoomable photo and markers,
-  placement mode, circuit form, circuits in search, tests (done), review, PR, merge
-- [ ] Stage 4 extras: place filter chips on Items; edit a loan (person, dates, note); backup reminder and
-  quick actions on Start
-- [ ] Stage 4: theme mode setting (System/Light/Dark) and dark palette; Start tab; item icons (schema v2,
-  migration + test, icon picker, list/detail show icon); 200% text check; insets/cutout check; screenshots
-  in light and dark
-- [ ] Stage 5: backup export/import with safe ZIP handling; app icon; R8 release build; release workflow
-  on tag `v*` publishing a pre-release with the APK; README with screenshots; tag `v0.9.0-beta.1`
+- [x] Stage 2: loans, search, review fixes (merged)
+- [x] Stage 3: circuits, review fixes (PR #4)
+- [ ] Stage 4 polish:
+  - [x] dark palette, System/Light/Dark setting
+  - [x] Festive switch: Christmas palettes (light/dark) and vector decorations
+  - [x] schema v2: item icon (about 40 symbols, picker, list/detail), circuit area (form, list, search)
+  - [x] Start tab (date at the top, counts, needs attention, quick actions, recent items, 5 random pro tips
+    out of 50 per app start)
+  - [x] photo crop/rotate after picking and for an existing photo
+  - [x] place filter chips on Items; edit a loan
+  - [x] adaptive layout: NavigationRail at ≥ 600 dp (labels beside icons at ≥ 1200 dp), list-detail panes for
+    Items and Loans when the content is ≥ 720 dp wide, split at the hinge on foldables, two-column Start,
+    forms, details, settings and search capped at a readable 720 dp width
+  - [x] screenshots: light, dark, festive, 200% text, landscape, tablet/unfolded with hinge; insets/cutout check
+- [ ] Stage 5 upkeep: schema v3, Upkeep tab, templates, mark done + history, notifications 7 days and
+  1 day before (also for loan due dates), settings switch, permission flow
+- [ ] Stage 6 paper: loan slip PNG with QR; switchboard A4 PDF/PNG with print; inventory PDF
+- [ ] Stage 7 release: backup export/import (safe ZIP, last-backup date for the Start reminder); app icon;
+  R8 release build; release workflow on tag `v*` publishing a pre-release APK; README (stack, features,
+  screenshots, install); tag `v0.9.0-beta.1`
 - [ ] Release housekeeping: delete merged branches

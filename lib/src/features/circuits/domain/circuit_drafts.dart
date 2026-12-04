@@ -14,12 +14,19 @@ class BoardDraft {
 }
 
 class CircuitDraft {
-  CircuitDraft({required this.number, required String name, String feeds = '', this.position})
-    : name = name.trim(),
-      feeds = feeds.trim();
+  CircuitDraft({
+    required this.number,
+    required String name,
+    String area = '',
+    String feeds = '',
+    this.position,
+  }) : name = name.trim(),
+       area = area.trim(),
+       feeds = feeds.trim();
 
   final int number;
   final String name;
+  final String area;
   final String feeds;
   final Offset? position;
 

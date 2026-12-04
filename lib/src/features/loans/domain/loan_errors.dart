@@ -11,3 +11,15 @@ class ItemNotFoundException implements Exception {
 
   final int itemId;
 }
+
+class LoanNotFoundException implements Exception {
+  const LoanNotFoundException(this.loanId);
+
+  final int loanId;
+}
+
+class LentAfterReturnException implements Exception {
+  const LentAfterReturnException(this.loanId);
+
+  final int loanId;
+}

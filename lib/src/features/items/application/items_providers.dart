@@ -1,4 +1,5 @@
-// Riverpod providers exposing the items repository, editor and the streams the item screens listen to.
+// Riverpod providers exposing the items repository, editor, the streams the item screens listen to and the
+// place chosen in the items list filter.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,3 +27,12 @@ final itemProvider = StreamProvider.autoDispose.family<ItemOverview?, int>(
 final placesProvider = StreamProvider.autoDispose<List<String>>(
   (ref) => ref.watch(itemsRepositoryProvider).watchPlaces(),
 );
+
+class PlaceFilterController extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void select(String? place) => state = place;
+}
+
+final itemPlaceFilterProvider = NotifierProvider<PlaceFilterController, String?>(PlaceFilterController.new);

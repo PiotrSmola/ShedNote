@@ -52,6 +52,7 @@ class ItemsRepository {
     required String homePlace,
     required String note,
     String? photoPath,
+    String? icon,
   }) {
     final now = _clock();
     return _db
@@ -62,6 +63,7 @@ class ItemsRepository {
             homePlace: homePlace,
             note: Value(note),
             photoPath: Value(photoPath),
+            icon: Value(icon),
             searchText: buildSearchText([name, homePlace, note]),
             createdAt: now,
             updatedAt: now,
@@ -75,9 +77,10 @@ class ItemsRepository {
     required String homePlace,
     required String note,
     String? photoPath,
+    String? icon,
   }) async {
     await _db.transaction(() async {
-      await _writeItem(id, name: name, homePlace: homePlace, note: note, photoPath: photoPath);
+      await _writeItem(id, name: name, homePlace: homePlace, note: note, photoPath: photoPath, icon: icon);
       await _renameInLoans(id, name);
     });
   }
@@ -88,6 +91,7 @@ class ItemsRepository {
     required String homePlace,
     required String note,
     String? photoPath,
+    String? icon,
   }) async {
     await (_db.update(_db.items)..where((t) => t.id.equals(id))).write(
       ItemsCompanion(
@@ -95,6 +99,7 @@ class ItemsRepository {
         homePlace: Value(homePlace),
         note: Value(note),
         photoPath: Value(photoPath),
+        icon: Value(icon),
         searchText: Value(buildSearchText([name, homePlace, note])),
         updatedAt: Value(_clock()),
       ),

@@ -1,10 +1,13 @@
-// Main screen with the bottom navigation: Items, Loans and Circuits tabs, each keeping its own state,
-// plus the shared app bar with search and settings.
+// Main screen with the Start, Items, Loans and Circuits tabs, each keeping its own state, plus the shared
+// app bar with search and settings. Navigation adapts to the window: a bottom bar on compact widths, a side
+// rail from 600 dp and a rail with labels from 1200 dp. Content stays clear of display cutouts and the
+// system gesture area on every side.
 
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/l10n.dart';
 import '../features/circuits/ui/circuits_tab.dart';
+import '../features/home/ui/home_tab.dart';
 import '../features/items/ui/items_tab.dart';
 import '../features/loans/ui/loans_tab.dart';
 import '../features/search/ui/search_screen.dart';
@@ -13,56 +16,122 @@ import '../features/settings/ui/settings_screen.dart';
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
+  static const double railWidth = 600;
+  static const double extendedRailWidth = 1200;
+
   @override
   State<HomeShell> createState() => _HomeShellState();
+}
+
+class _Destination {
+  const _Destination(this.icon, this.selectedIcon, this.label);
+
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
 }
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
+  void _open(HomeDestination destination) => setState(
+    () => _index = switch (destination) {
+      HomeDestination.items => 1,
+      HomeDestination.loans => 2,
+      HomeDestination.circuits => 3,
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final titles = [l10n.tabItems, l10n.tabLoans, l10n.tabCircuits];
+    final destinations = [
+      _Destination(Icons.today_outlined, Icons.today, l10n.tabHome),
+      _Destination(Icons.inventory_2_outlined, Icons.inventory_2, l10n.tabItems),
+      _Destination(Icons.swap_horiz_outlined, Icons.swap_horiz, l10n.tabLoans),
+      _Destination(Icons.electrical_services_outlined, Icons.electrical_services, l10n.tabCircuits),
+    ];
+    final body = IndexedStack(
+      index: _index,
+      children: [
+        HomeTab(onOpen: _open),
+        const ItemsTab(),
+        const LoansTab(),
+        const CircuitsTab(),
+      ],
+    );
+    final appBar = AppBar(
+      title: Text(_index == 0 ? l10n.appTitle : destinations[_index].label),
+      actions: [
+        IconButton(
+          tooltip: l10n.actionSearch,
+          icon: const Icon(Icons.search),
+          onPressed: () => Navigator.of(context).push(SearchScreen.route()),
+        ),
+        IconButton(
+          tooltip: l10n.actionSettings,
+          icon: const Icon(Icons.settings_outlined),
+          onPressed: () => Navigator.of(context).push(SettingsScreen.route()),
+        ),
+      ],
+    );
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(titles[_index]),
-        actions: [
-          IconButton(
-            tooltip: l10n.actionSearch,
-            icon: const Icon(Icons.search),
-            onPressed: () => Navigator.of(context).push(SearchScreen.route()),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        if (width < HomeShell.railWidth) {
+          return Scaffold(
+            appBar: appBar,
+            body: SafeArea(top: false, bottom: false, child: body),
+            bottomNavigationBar: NavigationBar(
+              selectedIndex: _index,
+              onDestinationSelected: (index) => setState(() => _index = index),
+              destinations: [
+                for (final d in destinations)
+                  NavigationDestination(
+                    icon: Icon(d.icon),
+                    selectedIcon: Icon(d.selectedIcon),
+                    label: d.label,
+                  ),
+              ],
+            ),
+          );
+        }
+        final extended = width >= HomeShell.extendedRailWidth;
+        return Scaffold(
+          appBar: appBar,
+          body: Row(
+            children: [
+              SafeArea(
+                right: false,
+                top: false,
+                child: NavigationRail(
+                  selectedIndex: _index,
+                  extended: extended,
+                  labelType: extended ? NavigationRailLabelType.none : NavigationRailLabelType.all,
+                  onDestinationSelected: (index) => setState(() => _index = index),
+                  destinations: [
+                    for (final d in destinations)
+                      NavigationRailDestination(
+                        icon: Icon(d.icon),
+                        selectedIcon: Icon(d.selectedIcon),
+                        label: Text(d.label),
+                      ),
+                  ],
+                ),
+              ),
+              const VerticalDivider(width: 1),
+              Expanded(
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeLeft: true,
+                  child: SafeArea(top: false, child: body),
+                ),
+              ),
+            ],
           ),
-          IconButton(
-            tooltip: l10n.actionSettings,
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.of(context).push(SettingsScreen.route()),
-          ),
-        ],
-      ),
-      body: IndexedStack(index: _index, children: const [ItemsTab(), LoansTab(), CircuitsTab()]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (index) => setState(() => _index = index),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.inventory_2_outlined),
-            selectedIcon: const Icon(Icons.inventory_2),
-            label: l10n.tabItems,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.swap_horiz_outlined),
-            selectedIcon: const Icon(Icons.swap_horiz),
-            label: l10n.tabLoans,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.electrical_services_outlined),
-            selectedIcon: const Icon(Icons.electrical_services),
-            label: l10n.tabCircuits,
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

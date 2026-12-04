@@ -1,10 +1,11 @@
 // Database access for loans: lists per direction, per-item history, people suggestions,
-// lending with the one-active-loan rule, returns and deletion.
+// lending with the one-active-loan rule, editing, returns and deletion.
 
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/search/fold_for_search.dart';
+import '../../../core/time/dates.dart';
 import '../domain/loan_draft.dart';
 import '../domain/loan_errors.dart';
 import '../domain/loan_status.dart';
@@ -69,6 +70,33 @@ class LoansRepository {
               searchText: buildSearchText([itemName, draft.person, draft.note]),
             ),
           );
+    });
+  }
+
+  Future<void> update(int id, LoanEdit edit) {
+    if (!edit.isValid) {
+      throw ArgumentError.value(edit, 'edit', 'Incomplete loan');
+    }
+    return _db.transaction(() async {
+      final loan = await (_db.select(_db.loans)..where((t) => t.id.equals(id))).getSingleOrNull();
+      if (loan == null) throw LoanNotFoundException(id);
+      final returnedAt = loan.returnedAt;
+      if (returnedAt != null && dateOnly(edit.lentAt).isAfter(dateOnly(returnedAt))) {
+        throw LentAfterReturnException(id);
+      }
+      final itemName = loan.direction == LoanDirection.borrowed
+          ? edit.itemName ?? loan.itemName
+          : loan.itemName;
+      await (_db.update(_db.loans)..where((t) => t.id.equals(id))).write(
+        LoansCompanion(
+          itemName: Value(itemName),
+          person: Value(edit.person),
+          lentAt: Value(edit.lentAt),
+          dueAt: Value(edit.dueAt),
+          note: Value(edit.note),
+          searchText: Value(buildSearchText([itemName, edit.person, edit.note])),
+        ),
+      );
     });
   }
 
