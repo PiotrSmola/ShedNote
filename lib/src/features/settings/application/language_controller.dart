@@ -1,4 +1,7 @@
-// Stores the user's language choice (system, Polish or English) and maps it to the app locale.
+// Stores the user's language choice (system, Polish or English) and maps it to the app locale, also for
+// text built outside the widget tree (reminder notifications).
+
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,3 +38,7 @@ class LanguageController extends Notifier<AppLanguage> {
 }
 
 final languageProvider = NotifierProvider<LanguageController, AppLanguage>(LanguageController.new);
+
+final appLocaleProvider = Provider<Locale>(
+  (ref) => localeFor(ref.watch(languageProvider)) ?? resolveAppLocale(PlatformDispatcher.instance.locale),
+);

@@ -1,5 +1,6 @@
-// Start tab: today's date, entry counts, loans that need attention, quick actions, recently added items and
-// five pro tips. On wide screens the content is split into two columns.
+// Start tab: today's date, entry counts, loans and upkeep that need attention, quick actions (add an item,
+// lend, note a borrowed item, add upkeep), recently added items and five pro tips. On wide screens the content
+// is split into two columns.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,8 +11,6 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/time/dates.dart';
 import '../../../core/time/today.dart';
 import '../../../core/widgets/festive_decorations.dart';
-import '../../circuits/ui/board_form_screen.dart';
-import '../../circuits/ui/board_screen.dart';
 import '../../items/domain/item_overview.dart';
 import '../../items/ui/item_detail_screen.dart';
 import '../../items/ui/item_form_screen.dart';
@@ -19,11 +18,15 @@ import '../../items/ui/widgets/item_tile.dart';
 import '../../loans/ui/loan_detail_screen.dart';
 import '../../loans/ui/loan_form_screen.dart';
 import '../../loans/ui/widgets/loan_tile.dart';
+import '../../upkeep/ui/upkeep_detail_screen.dart';
+import '../../upkeep/ui/upkeep_tab.dart';
+import '../../upkeep/ui/widgets/upkeep_tile.dart';
 import '../application/home_providers.dart';
+import '../domain/attention_entry.dart';
 import '../domain/home_summary.dart';
 import 'widgets/pro_tip_text.dart';
 
-enum HomeDestination { items, loans, circuits }
+enum HomeDestination { items, loans, upkeep, circuits }
 
 class HomeTab extends ConsumerWidget {
   const HomeTab({super.key, required this.onOpen});
@@ -174,6 +177,7 @@ class _WelcomeCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             row(Icons.inventory_2_outlined, l10n.homeWelcomeItems, HomeDestination.items),
             row(Icons.swap_horiz, l10n.homeWelcomeLoans, HomeDestination.loans),
+            row(Icons.event_repeat_outlined, l10n.homeWelcomeUpkeep, HomeDestination.upkeep),
             row(Icons.electrical_services_outlined, l10n.homeWelcomeCircuits, HomeDestination.circuits),
           ],
         ),
@@ -211,10 +215,10 @@ class _CountGrid extends StatelessWidget {
         onTap: () => onOpen(HomeDestination.loans),
       ),
       _CountTile(
-        icon: Icons.electrical_services_outlined,
-        value: counts.boards,
-        label: l10n.homeCountBoards,
-        onTap: () => onOpen(HomeDestination.circuits),
+        icon: Icons.event_repeat_outlined,
+        value: counts.upkeepSoon,
+        label: l10n.homeCountUpkeep,
+        onTap: () => onOpen(HomeDestination.upkeep),
       ),
     ];
     return LayoutBuilder(
@@ -301,7 +305,9 @@ class _AttentionList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final loans = ref.watch(attentionLoansProvider).value ?? const <Loan>[];
-    if (loans.isEmpty) {
+    final upkeep = ref.watch(attentionUpkeepProvider).value ?? const <UpkeepTask>[];
+    final entries = attentionEntries(loans, upkeep);
+    if (entries.isEmpty) {
       return Card(
         child: ListTile(
           leading: Icon(Icons.check_circle_outline, color: Theme.of(context).colorScheme.secondary),
@@ -313,9 +319,18 @@ class _AttentionList extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          for (final (index, loan) in loans.indexed) ...[
+          for (final (index, entry) in entries.indexed) ...[
             if (index > 0) const Divider(),
-            LoanTile(loan: loan, onTap: () => Navigator.of(context).push(LoanDetailScreen.route(loan.id))),
+            switch (entry) {
+              AttentionLoan(:final loan) => LoanTile(
+                loan: loan,
+                onTap: () => Navigator.of(context).push(LoanDetailScreen.route(loan.id)),
+              ),
+              AttentionUpkeep(:final task) => UpkeepTile(
+                task: task,
+                onTap: () => Navigator.of(context).push(UpkeepDetailScreen.route(task.id)),
+              ),
+            },
           ],
         ],
       ),
@@ -330,11 +345,6 @@ class _QuickActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final navigator = Navigator.of(context);
-    Future<void> addBoard() async {
-      final id = await navigator.push(BoardFormScreen.route());
-      if (id != null) await navigator.push(BoardScreen.route(id));
-    }
-
     return Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
@@ -355,9 +365,9 @@ class _QuickActions extends StatelessWidget {
           label: Text(l10n.actionNoteBorrowed),
         ),
         OutlinedButton.icon(
-          onPressed: addBoard,
-          icon: const Icon(Icons.electrical_services_outlined),
-          label: Text(l10n.actionAddBoard),
+          onPressed: () => addUpkeep(context),
+          icon: const Icon(Icons.event_repeat_outlined),
+          label: Text(l10n.actionAddUpkeep),
         ),
       ],
     );

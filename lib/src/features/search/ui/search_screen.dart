@@ -1,4 +1,5 @@
-// Global search screen: one field, results grouped into Items, Loans and Circuits, each opening its details.
+// Global search screen: one field, results grouped into Items, Loans, Upkeep and Circuits, each opening its
+// details.
 // While a new query loads, the previous results stay visible.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +19,8 @@ import '../../items/ui/item_detail_screen.dart';
 import '../../items/ui/widgets/item_tile.dart';
 import '../../loans/ui/loan_detail_screen.dart';
 import '../../loans/ui/widgets/loan_tile.dart';
+import '../../upkeep/ui/upkeep_detail_screen.dart';
+import '../../upkeep/ui/widgets/upkeep_tile.dart';
 import '../application/search_providers.dart';
 import '../domain/circuit_hit.dart';
 
@@ -98,17 +101,19 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     final l10n = context.l10n;
     final items = ref.watch(itemSearchProvider(widget.query));
     final loans = ref.watch(loanSearchProvider(widget.query));
+    final upkeep = ref.watch(upkeepSearchProvider(widget.query));
     final circuits = ref.watch(circuitSearchProvider(widget.query));
     final boards = ref.watch(boardSearchProvider(widget.query));
-    if (items.hasError || loans.hasError || circuits.hasError || boards.hasError) {
+    if (items.hasError || loans.hasError || upkeep.hasError || circuits.hasError || boards.hasError) {
       return Center(child: Text(l10n.loadFailed));
     }
-    final ready = items.hasValue && loans.hasValue && circuits.hasValue && boards.hasValue;
+    final ready = items.hasValue && loans.hasValue && upkeep.hasValue && circuits.hasValue && boards.hasValue;
     final hits = ready
         ? _Hits(
             widget.query,
             items.requireValue,
             loans.requireValue,
+            upkeep.requireValue,
             boards.requireValue,
             circuits.requireValue,
           )
@@ -140,6 +145,14 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
           header(l10n.tabLoans),
           for (final loan in hits.loans)
             LoanTile(loan: loan, onTap: () => Navigator.of(context).push(LoanDetailScreen.route(loan.id))),
+        ],
+        if (hits.upkeep.isNotEmpty) ...[
+          header(l10n.tabUpkeep),
+          for (final task in hits.upkeep)
+            UpkeepTile(
+              task: task,
+              onTap: () => Navigator.of(context).push(UpkeepDetailScreen.route(task.id)),
+            ),
         ],
         if (hits.boards.isNotEmpty || hits.circuits.isNotEmpty) header(l10n.tabCircuits),
         for (final board in hits.boards)
@@ -177,13 +190,14 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
 }
 
 class _Hits {
-  const _Hits(this.query, this.items, this.loans, this.boards, this.circuits);
+  const _Hits(this.query, this.items, this.loans, this.upkeep, this.boards, this.circuits);
 
   final String query;
   final List<ItemOverview> items;
   final List<Loan> loans;
+  final List<UpkeepTask> upkeep;
   final List<Board> boards;
   final List<CircuitHit> circuits;
 
-  bool get isEmpty => items.isEmpty && loans.isEmpty && boards.isEmpty && circuits.isEmpty;
+  bool get isEmpty => items.isEmpty && loans.isEmpty && upkeep.isEmpty && boards.isEmpty && circuits.isEmpty;
 }

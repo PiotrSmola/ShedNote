@@ -1,4 +1,4 @@
-// Unit tests for global search: diacritic folding, matching by holder, loans, circuits and escaping.
+// Unit tests for global search: diacritic folding, matching by holder, loans, upkeep, circuits and escaping.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shednote/src/core/database/app_database.dart';
@@ -8,6 +8,9 @@ import 'package:shednote/src/features/items/data/items_repository.dart';
 import 'package:shednote/src/features/loans/data/loans_repository.dart';
 import 'package:shednote/src/features/loans/domain/loan_draft.dart';
 import 'package:shednote/src/features/search/data/search_repository.dart';
+import 'package:shednote/src/features/upkeep/data/upkeep_repository.dart';
+import 'package:shednote/src/features/upkeep/domain/upkeep_draft.dart';
+import 'package:shednote/src/features/upkeep/domain/upkeep_kind.dart';
 
 import '../../helpers/test_app.dart';
 
@@ -79,5 +82,22 @@ void main() {
     expect(await search.watchCircuits('pralka').first, isEmpty);
     expect((await search.watchCircuits('cala kuchnia').first).map((h) => h.circuit.area), ['Cała kuchnia']);
     expect((await search.watchBoards('altana').first).map((b) => b.name), ['Altana']);
+  });
+
+  test('finds upkeep by name, subject or note, soonest first', () async {
+    final upkeep = UpkeepRepository(db, clock: () => now);
+    Future<void> add(String name, String subject, DateTime due) => upkeep.insert(
+      UpkeepDraft(name: name, kind: UpkeepKind.other, subject: subject, intervalMonths: 12, nextDueAt: due),
+    );
+    await add('Przegląd techniczny', 'Skoda Fabia', DateTime(2026, 9, 1));
+    await add('Ubezpieczenie OC', 'Skoda Fabia', DateTime(2026, 7, 1));
+    await add('Kominiarz', 'Dom', DateTime(2026, 6, 1));
+
+    expect((await search.watchUpkeep('skoda').first).map((t) => t.name), [
+      'Ubezpieczenie OC',
+      'Przegląd techniczny',
+    ]);
+    expect((await search.watchUpkeep('przeglad').first).map((t) => t.name), ['Przegląd techniczny']);
+    expect(await search.watchUpkeep('kociol').first, isEmpty);
   });
 }

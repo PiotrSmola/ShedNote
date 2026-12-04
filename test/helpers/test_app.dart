@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shednote/src/app/app.dart';
 import 'package:shednote/src/app/feature_overrides.dart';
 import 'package:shednote/src/core/database/app_database.dart';
+import 'package:shednote/src/core/notifications/reminder_scheduler.dart';
 import 'package:shednote/src/core/photos/photo_cropper.dart';
 import 'package:shednote/src/core/photos/photo_picker.dart';
 import 'package:shednote/src/core/providers.dart';
@@ -59,6 +60,26 @@ class FakePhotoCropper implements PhotoCropper {
   }
 }
 
+class FakeReminderScheduler implements ReminderScheduler {
+  final List<List<ScheduledReminder>> batches = [];
+  int permissionRequests = 0;
+  Object? permissionError;
+
+  List<ScheduledReminder> get current => batches.isEmpty ? const [] : batches.last;
+
+  @override
+  Future<bool> requestPermission() async {
+    permissionRequests++;
+    final error = permissionError;
+    if (error != null) throw error;
+    return true;
+  }
+
+  @override
+  Future<void> replaceAll(List<ScheduledReminder> reminders, ReminderChannel channel) async =>
+      batches.add(List.of(reminders));
+}
+
 class FakeTextSharer implements TextSharer {
   final List<String> shared = [];
 
@@ -75,6 +96,7 @@ class TestHarness {
   final FakePhotoPicker picker = FakePhotoPicker();
   final FakePhotoCropper cropper = FakePhotoCropper();
   final FakeTextSharer sharer = FakeTextSharer();
+  final FakeReminderScheduler reminders = FakeReminderScheduler();
   DateTime now = DateTime(2026, 5, 10, 12);
 
   static Future<TestHarness> create({Map<String, Object> preferences = const {}}) async {
@@ -94,6 +116,7 @@ class TestHarness {
     sharedPreferencesProvider.overrideWithValue(preferences),
     photoPickerProvider.overrideWithValue(picker),
     photoCropperProvider.overrideWithValue(cropper),
+    reminderSchedulerProvider.overrideWithValue(reminders),
     clockProvider.overrideWithValue(() => now),
     textSharerProvider.overrideWithValue(sharer),
     ...featureOverrides,

@@ -1,10 +1,11 @@
-// App-wide Riverpod providers for infrastructure: storage, database, photos and preferences.
+// App-wide Riverpod providers for infrastructure: storage, database, photos, reminders and preferences.
 // Values that need async setup are created in main() and injected through overrides.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'database/app_database.dart';
+import 'notifications/reminder_scheduler.dart';
 import 'photos/photo_cleanup.dart';
 import 'photos/photo_cropper.dart';
 import 'photos/photo_picker.dart';
@@ -30,6 +31,8 @@ final photoStorageProvider = Provider<PhotoStorage>((ref) => PhotoStorage(ref.wa
 final photoPickerProvider = Provider<PhotoPicker>((ref) => ImagePickerPhotoPicker());
 
 final photoCropperProvider = Provider<PhotoCropper>((ref) => ImageCropperPhotoCropper());
+
+final reminderSchedulerProvider = Provider<ReminderScheduler>((ref) => LocalNotificationsScheduler());
 
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 

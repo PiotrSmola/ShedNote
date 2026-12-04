@@ -16,6 +16,9 @@ import 'package:shednote/src/features/circuits/domain/circuit_drafts.dart';
 import 'package:shednote/src/features/items/data/items_repository.dart';
 import 'package:shednote/src/features/loans/data/loans_repository.dart';
 import 'package:shednote/src/features/loans/domain/loan_draft.dart';
+import 'package:shednote/src/features/upkeep/data/upkeep_repository.dart';
+import 'package:shednote/src/features/upkeep/domain/upkeep_draft.dart';
+import 'package:shednote/src/features/upkeep/domain/upkeep_kind.dart';
 
 import '../helpers/test_app.dart';
 
@@ -147,6 +150,37 @@ Future<TestHarness> _seeded(String language) async {
       lentAt: DateTime(2026, 5, 2),
     ),
   );
+  final upkeep = UpkeepRepository(harness.database, clock: () => harness.now);
+  await upkeep.insert(
+    UpkeepDraft(
+      name: polish ? 'Przegląd techniczny' : 'Car inspection',
+      kind: UpkeepKind.carInspection,
+      subject: 'Skoda Fabia',
+      intervalMonths: 12,
+      nextDueAt: DateTime(2026, 5, 14),
+      lastDoneAt: DateTime(2025, 5, 14),
+    ),
+  );
+  await upkeep.insert(
+    UpkeepDraft(
+      name: polish ? 'Serwis kotła gazowego' : 'Gas boiler service',
+      kind: UpkeepKind.boilerService,
+      subject: polish ? 'Kotłownia' : 'Boiler room',
+      intervalMonths: 12,
+      nextDueAt: DateTime(2026, 9, 20),
+      lastDoneAt: DateTime(2025, 9, 20),
+      note: polish ? 'Serwisant: pan Andrzej, 600 100 200' : 'Technician: Andrew, 600 100 200',
+    ),
+  );
+  await upkeep.insert(
+    UpkeepDraft(
+      name: polish ? 'Przegląd kominiarski' : 'Chimney sweep inspection',
+      kind: UpkeepKind.chimneySweep,
+      subject: polish ? 'Dom' : 'House',
+      intervalMonths: 12,
+      nextDueAt: DateTime(2026, 5, 2),
+    ),
+  );
   return harness;
 }
 
@@ -165,7 +199,12 @@ Future<void> _pumpPhone(
   addTearDown(() => debugDisableShadows = true);
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-  await tester.pumpWidget(RepaintBoundary(key: _boundary, child: harness.app()));
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: _boundary,
+      child: KeyedSubtree(key: UniqueKey(), child: harness.app()),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -232,6 +271,17 @@ void main() {
       await tester.tap(find.byTooltip(polish ? 'Ustawienia' : 'Settings'));
       await _shot(tester, '${code}_09_settings');
       await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      await openTab(tester, polish ? 'Przeglądy' : 'Upkeep');
+      await _shot(tester, '${code}_16_upkeep');
+      await tester.tap(find.text(polish ? 'Serwis kotła gazowego' : 'Gas boiler service'));
+      await _shot(tester, '${code}_17_upkeep_detail');
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FloatingActionButton));
+      await _shot(tester, '${code}_18_upkeep_templates');
+      await tester.tapAt(const Offset(20, 20));
       await tester.pumpAndSettle();
 
       await _seedBoards(tester, harness, polish);

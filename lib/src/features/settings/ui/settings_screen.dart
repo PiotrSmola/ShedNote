@@ -1,4 +1,5 @@
-// Settings: language and theme choice, a note on where data is stored, app version and open-source licences.
+// Settings: language and theme choice, due-date reminders, a note on where data is stored, app version and
+// open-source licences.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/readable_width.dart';
 import '../application/app_info_providers.dart';
 import '../application/language_controller.dart';
+import '../application/reminders_controller.dart';
 import '../application/theme_controller.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -22,6 +24,7 @@ class SettingsScreen extends ConsumerWidget {
     final language = ref.watch(languageProvider);
     final themeChoice = ref.watch(themeChoiceProvider);
     final festive = ref.watch(festiveProvider);
+    final reminders = ref.watch(remindersEnabledProvider);
     final version = ref.watch(appVersionProvider).value ?? '';
 
     Widget header(String text) => Padding(
@@ -81,6 +84,15 @@ class SettingsScreen extends ConsumerWidget {
               title: Text(l10n.themeFestive),
               subtitle: Text(l10n.themeFestiveHint),
               secondary: const Icon(Icons.park_outlined),
+            ),
+            const Divider(),
+            header(l10n.settingsReminders),
+            SwitchListTile(
+              value: reminders,
+              onChanged: (value) => ref.read(remindersEnabledProvider.notifier).select(value),
+              title: Text(l10n.remindersSwitch),
+              subtitle: Text(l10n.remindersHint),
+              secondary: const Icon(Icons.notifications_outlined),
             ),
             const Divider(),
             header(l10n.settingsData),
