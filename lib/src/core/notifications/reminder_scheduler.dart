@@ -48,7 +48,12 @@ class LocalNotificationsScheduler implements ReminderScheduler {
   final FlutterLocalNotificationsPlugin _plugin;
   Future<void>? _ready;
 
-  Future<void> _init() => _ready ??= () async {
+  Future<void> _init() => _ready ??= _initialize().catchError((Object error) {
+    _ready = null;
+    throw error;
+  });
+
+  Future<void> _initialize() async {
     tz_data.initializeTimeZones();
     try {
       final zone = await FlutterTimezone.getLocalTimezone();
@@ -59,7 +64,7 @@ class LocalNotificationsScheduler implements ReminderScheduler {
     await _plugin.initialize(
       settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')),
     );
-  }();
+  }
 
   AndroidFlutterLocalNotificationsPlugin? get _android =>
       _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
@@ -73,7 +78,7 @@ class LocalNotificationsScheduler implements ReminderScheduler {
   @override
   Future<void> replaceAll(List<ScheduledReminder> reminders, ReminderChannel channel) async {
     await _init();
-    await _plugin.cancelAll();
+    await _plugin.cancelAllPendingNotifications();
     final details = NotificationDetails(
       android: AndroidNotificationDetails(
         ReminderChannel.id,
@@ -81,18 +86,24 @@ class LocalNotificationsScheduler implements ReminderScheduler {
         channelDescription: channel.description,
         importance: Importance.defaultImportance,
         priority: Priority.defaultPriority,
+        enableVibration: false,
       ),
     );
     for (final reminder in reminders) {
-      final at = reminder.at;
-      await _plugin.zonedSchedule(
-        id: reminder.id,
-        scheduledDate: tz.TZDateTime(tz.local, at.year, at.month, at.day, at.hour, at.minute),
-        notificationDetails: details,
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        title: reminder.title,
-        body: reminder.body,
-      );
+      final scheduled = tz.TZDateTime.from(reminder.at, tz.local);
+      if (!scheduled.isAfter(tz.TZDateTime.now(tz.local))) continue;
+      try {
+        await _plugin.zonedSchedule(
+          id: reminder.id,
+          scheduledDate: scheduled,
+          notificationDetails: details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          title: reminder.title,
+          body: reminder.body,
+        );
+      } on Object {
+        continue;
+      }
     }
   }
 }

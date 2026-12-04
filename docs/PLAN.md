@@ -15,7 +15,7 @@ app bar opens the same global search. Settings are behind a gear icon.
 
 | Tab PL / EN | What the user sees | What the user can do |
 |---|---|---|
-| **Start / Home** | A light overview: counts (items, lent out, borrowed, switchboards), loans that need attention (overdue or due within 7 days), recently added items, quick actions. First run shows a short welcome explaining the three areas. | Jump to any entry or tab, start the most common actions in one tap. |
+| **Start / Home** | A light overview: today's date, counts (items, lent out, borrowed, upkeep due within 30 days), loans and upkeep that need attention (overdue or due within 7 days), recently added items, quick actions, pro tips. First run shows a short welcome explaining the four areas. | Jump to any entry or tab, start the most common actions in one tap. |
 | **Rzeczy / Items** | Alphabetical list of own items: name, thumbnail or icon, current location ("Garage · second drawer" or "With Mark"). | Add, open details, edit, change place, lend, mark returned, see loan history, delete. |
 | **Pożyczki / Loans** | Two segments: **Lent out** and **Borrowed**. Active entries first, finished ones in history. | Record a loan in both directions, optional due date, share a reminder, mark returned. |
 | **Obwody / Circuits** | List of switchboards ("House", "Garage"). A board shows its photo with numbered markers and the matching circuit list. | Add a board, describe circuits, place/move markers, find a circuit by room or device. |
@@ -49,8 +49,8 @@ the global search (name, place/object, note).
 marker; tapping a marker selects its row. The photo is zoomable. Replacing the photo keeps all circuits but
 clears marker positions; unplaced circuits are labelled "Not placed" until positioned again.
 
-**Search.** One field searches item names, places, notes, people, borrowed item names, board names and
-circuit names/descriptions. Results grouped as Items / Loans / Circuits. Case- and diacritic-insensitive
+**Search.** One field searches item names, places, notes, people, borrowed item names, upkeep schedules, board names
+and circuit names/descriptions. Results grouped as Items / Loans / Upkeep / Circuits. Case- and diacritic-insensitive
 (`garaz` finds "Garaż", `lopata` finds "Łopata"). A result opens the item, the loan or the board with the
 circuit highlighted.
 
@@ -114,8 +114,8 @@ User-entered names keep their original spelling.
 | i18n & prefs | `flutter_localizations`, `intl`, `gen_l10n` with ARB files (PL/EN); `shared_preferences` for the language choice. |
 | Quality & release | `flutter_lints`, `flutter_test`, `integration_test`; GitHub Actions builds the signed APK (keystore in repository secrets). |
 
-Code is organised by feature: `items`, `loans`, `circuits`, `search`, `settings`, `backup`; shared code in
-`core` (database, photos, theme, search normalisation, l10n helpers).
+Code is organised by feature: `home`, `items`, `loans`, `upkeep`, `reminders`, `circuits`, `search`, `settings`,
+`backup`; shared code in `core` (database, photos, notifications, theme, search normalisation, l10n helpers).
 
 ## 4. Data model
 
@@ -224,7 +224,9 @@ Kept up to date while working, so the remaining work is always written down.
     after reboot; Settings switch; permission asked once (and again when switched back on)
   - [x] upkeep in global search; rail scrolls when a landscape phone is too short for five tabs
   - [x] unit, widget and screenshot tests
-  - [ ] review and PR; verify notifications on a phone during manual beta testing
+  - [x] review fixes: keep shown notifications, no VIBRATE, finished one-offs stay finished, robust
+    permission and scheduling, v2→v3 migration test
+  - [ ] PR and merge; verify notifications on a phone during manual beta testing
 - [ ] Stage 6 paper: loan slip PNG with QR; switchboard A4 PDF/PNG with print; inventory PDF
 - [ ] Stage 7 release: backup export/import (safe ZIP incl. upkeep tables, last-backup date for the Start
   reminder); app icon and a monochrome notification icon;

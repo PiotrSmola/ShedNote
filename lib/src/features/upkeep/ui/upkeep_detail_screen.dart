@@ -48,6 +48,17 @@ class UpkeepDetailScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _deleteEntry(BuildContext context, WidgetRef ref, UpkeepLogEntry entry) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    if (!await confirmDelete(context, formatDay(entry.doneAt, l10n.localeName))) return;
+    try {
+      await ref.read(upkeepRepositoryProvider).deleteLogEntry(entry.id);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.deleteFailed)));
+    }
+  }
+
   Future<void> _markDone(BuildContext context, WidgetRef ref, UpkeepTask task) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
@@ -84,6 +95,7 @@ class UpkeepDetailScreen extends ConsumerWidget {
                   onEdit: () => Navigator.of(context).push(UpkeepFormScreen.route(task: task)),
                   onDelete: () => _delete(context, ref, task),
                   onMarkDone: () => _markDone(context, ref, task),
+                  onDeleteEntry: (entry) => _deleteEntry(context, ref, entry),
                 ),
         );
   }
@@ -95,12 +107,14 @@ class _Details extends ConsumerWidget {
     required this.onEdit,
     required this.onDelete,
     required this.onMarkDone,
+    required this.onDeleteEntry,
   });
 
   final UpkeepTask task;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onMarkDone;
+  final ValueChanged<UpkeepLogEntry> onDeleteEntry;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -143,8 +157,9 @@ class _Details extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     upkeepStatusText(l10n, nextDue, today),
-                    style: (upkeepStatusStyle(context, nextDue, today) ?? theme.textTheme.bodyLarge)
-                        ?.copyWith(fontSize: theme.textTheme.titleMedium?.fontSize),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: upkeepStatusStyle(context, nextDue, today)?.color,
+                    ),
                   ),
                 ),
               ],
@@ -176,7 +191,7 @@ class _Details extends ConsumerWidget {
                 trailing: IconButton(
                   tooltip: l10n.actionDelete,
                   icon: const Icon(Icons.close),
-                  onPressed: () => ref.read(upkeepRepositoryProvider).deleteLogEntry(entry.id),
+                  onPressed: () => onDeleteEntry(entry),
                 ),
               ),
           ],

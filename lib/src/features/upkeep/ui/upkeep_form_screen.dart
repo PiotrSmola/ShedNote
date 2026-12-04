@@ -44,7 +44,7 @@ class _UpkeepFormScreenState extends ConsumerState<UpkeepFormScreen> {
   late UpkeepKind _kind;
   int? _interval;
   DateTime? _lastDone;
-  late DateTime _nextDue;
+  DateTime? _nextDue;
   late final DateTime _today;
   bool _saving = false;
 
@@ -61,7 +61,7 @@ class _UpkeepFormScreenState extends ConsumerState<UpkeepFormScreen> {
       _subject.text = task.subject;
       _note.text = task.note;
       _interval = task.intervalMonths;
-      _nextDue = task.nextDueAt ?? _today;
+      _nextDue = task.nextDueAt;
     } else {
       _kind = widget.kind;
       _interval = widget.kind.defaultInterval;
@@ -214,6 +214,7 @@ class _UpkeepFormScreenState extends ConsumerState<UpkeepFormScreen> {
                 DateField(
                   label: l10n.upkeepNextDueLabel,
                   value: _nextDue,
+                  emptyText: l10n.upkeepStatusDone,
                   firstDate: DateTime(_today.year - _yearsBack),
                   lastDate: DateTime(_today.year + _yearsAhead),
                   onChanged: (value) => setState(() => _nextDue = value ?? _nextDue),

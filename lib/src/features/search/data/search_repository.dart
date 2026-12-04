@@ -57,6 +57,11 @@ class SearchRepository {
   Stream<List<UpkeepTask>> watchUpkeep(String query) {
     final select = _db.select(_db.upkeepTasks)
       ..where((t) => t.searchText.like(containsPattern(query), escapeChar: likeEscapeChar))
+      ..orderBy([
+        (t) => OrderingTerm.asc(t.nextDueAt.isNull()),
+        (t) => OrderingTerm.asc(t.nextDueAt),
+        (t) => OrderingTerm.asc(t.id),
+      ])
       ..limit(resultLimit);
     return select.watch().map(
       (tasks) => tasks..sort((a, b) => compareByDue(a.nextDueAt, a.id, b.nextDueAt, b.id)),

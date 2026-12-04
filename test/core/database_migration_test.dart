@@ -1,5 +1,5 @@
-// Migration tests: a database created with the v1 schema (fixture) opens with the current schema, keeps
-// its rows and constraints, and gains the new columns with their defaults.
+// Migration tests: databases created with the v1 and v2 schemas (fixtures) open with the current schema, keep
+// their rows and constraints, and gain the new columns, tables, indexes and checks.
 
 import 'dart:io';
 
@@ -43,6 +43,52 @@ void main() {
       ),
     );
   }
+
+  AppDatabase openV2Database() {
+    final file = File('${directory.path}/v2.sqlite');
+    return AppDatabase(
+      NativeDatabase(
+        file,
+        setup: (raw) {
+          raw.execute(File('test/core/fixtures/schema_v2.sql').readAsStringSync());
+          final now = DateTime(2026, 11, 1).millisecondsSinceEpoch ~/ 1000;
+          raw.execute(
+            'INSERT INTO items (name, home_place, note, icon, search_text, created_at, updated_at) '
+            "VALUES ('Wiertarka', 'Garaż', '', 'drill', 'wiertarka garaz', $now, $now)",
+          );
+          raw.execute('PRAGMA user_version = 2');
+        },
+      ),
+    );
+  }
+
+  test('upgrades v2 to v3 with upkeep tables, indexes, checks and cascades', () async {
+    final db = openV2Database();
+    addTearDown(db.close);
+
+    expect((await db.select(db.items).getSingle()).icon, 'drill');
+    final indexes = await db.customSelect("PRAGMA index_list('upkeep_tasks')").get();
+    expect(indexes.map((row) => row.read<String>('name')), contains('upkeep_tasks_next_due'));
+    final logIndexes = await db.customSelect("PRAGMA index_list('upkeep_log')").get();
+    expect(logIndexes.map((row) => row.read<String>('name')), contains('upkeep_log_task'));
+
+    await expectLater(
+      db.customStatement(
+        'INSERT INTO upkeep_tasks (name, interval_months, search_text, created_at) '
+        "VALUES ('Zero', 0, 'zero', 0)",
+      ),
+      throwsA(isA<SqliteException>()),
+    );
+    final taskId = await db
+        .into(db.upkeepTasks)
+        .insert(UpkeepTasksCompanion.insert(name: 'Kocioł', searchText: 'kociol', createdAt: DateTime(2026)));
+    await db.into(db.upkeepLog).insert(UpkeepLogCompanion.insert(taskId: taskId, doneAt: DateTime(2026)));
+    await (db.delete(db.upkeepTasks)..where((t) => t.id.equals(taskId))).go();
+    expect(await db.select(db.upkeepLog).get(), isEmpty);
+
+    final version = await db.customSelect('PRAGMA user_version').getSingle();
+    expect(version.read<int>('user_version'), 3);
+  });
 
   test('upgrades v1 to the current schema keeping data', () async {
     final db = openV1Database();

@@ -76,6 +76,23 @@ void main() {
     expect((await repository.watchById(id).first)!.nextDueAt, isNull);
   });
 
+  test('editing a finished one-off keeps it finished', () async {
+    final id = await repository.insert(draft(interval: null));
+    await repository.markDone(id, now);
+    await repository.update(
+      id,
+      UpkeepDraft(
+        name: 'Przegląd kotła',
+        kind: UpkeepKind.boilerService,
+        intervalMonths: null,
+        nextDueAt: null,
+        note: 'Faktura w segregatorze',
+      ),
+    );
+    final task = await repository.watchById(id).first;
+    expect((task!.nextDueAt, task.note), (null, 'Faktura w segregatorze'));
+  });
+
   test('lists schedules by due date with finished ones last', () async {
     final done = await repository.insert(draft(name: 'Jednorazowe', interval: null));
     await repository.markDone(done, now);

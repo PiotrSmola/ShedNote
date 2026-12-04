@@ -46,6 +46,19 @@ void main() {
     expect(harness.reminders.permissionRequests, 1);
   });
 
+  testWidgets('a failing permission request still schedules the reminders', (tester) async {
+    final harness = await TestHarness.create(preferences: {'language': 'english'});
+    harness.reminders.permissionError = StateError('request in progress');
+    await UpkeepRepository(
+      harness.database,
+      clock: () => harness.now,
+    ).insert(draft('Gutters', DateTime(2026, 6, 1)));
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+    expect(harness.reminders.permissionRequests, 1);
+    expect(harness.reminders.current, hasLength(2));
+  });
+
   testWidgets('switching reminders off clears them and on asks for the permission again', (tester) async {
     final harness = await TestHarness.create(preferences: {'language': 'english'});
     await UpkeepRepository(

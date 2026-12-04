@@ -1,6 +1,7 @@
 // Keeps the scheduled notifications in step with the data: whenever the planned reminder set changes, it is
 // handed to the scheduler, one update at a time. The notification permission is asked once, the first time
-// there is something to remind about.
+// there is something to remind about (and again after reminders are switched back on). A failed permission
+// request never stops the reminders from being scheduled.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,11 +36,11 @@ class _ReminderSyncerState extends ConsumerState<ReminderSyncer> {
   Future<void> _apply(ReminderBatch batch) async {
     final scheduler = ref.read(reminderSchedulerProvider);
     final settings = ref.read(remindersEnabledProvider.notifier);
+    if (batch.reminders.isNotEmpty && !settings.permissionAsked) {
+      await settings.markPermissionAsked().catchError((Object _) {});
+      await scheduler.requestPermission().catchError((Object _) => false);
+    }
     try {
-      if (batch.reminders.isNotEmpty && !settings.permissionAsked) {
-        await settings.markPermissionAsked();
-        await scheduler.requestPermission();
-      }
       await scheduler.replaceAll(batch.reminders, batch.channel);
     } on Object {
       return;

@@ -63,12 +63,15 @@ class FakePhotoCropper implements PhotoCropper {
 class FakeReminderScheduler implements ReminderScheduler {
   final List<List<ScheduledReminder>> batches = [];
   int permissionRequests = 0;
+  Object? permissionError;
 
   List<ScheduledReminder> get current => batches.isEmpty ? const [] : batches.last;
 
   @override
   Future<bool> requestPermission() async {
     permissionRequests++;
+    final error = permissionError;
+    if (error != null) throw error;
     return true;
   }
 

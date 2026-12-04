@@ -68,4 +68,27 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Mark as done'), findsOneWidget);
     expect(harness.reminders.current.map((r) => r.title), ['Tomorrow: Boiler service']);
   });
+
+  testWidgets('editing a finished one-off keeps it finished', (tester) async {
+    final harness = await TestHarness.create(preferences: {'language': 'english'});
+    final repository = UpkeepRepository(harness.database, clock: () => harness.now);
+    final id = await repository.insert(
+      UpkeepDraft(name: 'Roof check', kind: UpkeepKind.other, intervalMonths: null, nextDueAt: harness.now),
+    );
+    await repository.markDone(id, harness.now);
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+    await openTab(tester, 'Upkeep');
+
+    await tester.tap(find.text('Roof check'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Roof inspection');
+    await tester.tap(find.widgetWithText(TextButton, 'Save'));
+    await tester.pumpAndSettle();
+
+    final task = (await harness.database.select(harness.database.upkeepTasks).get()).single;
+    expect((task.name, task.nextDueAt), ('Roof inspection', null));
+  });
 }

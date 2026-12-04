@@ -1,5 +1,6 @@
 // Stores whether due-date reminder notifications are switched on (on by default) and whether the system has
-// already been asked for the notification permission. Switching reminders on asks for the permission again.
+// already been asked for the notification permission. Switching reminders back on lets the permission be
+// asked again the next time there is something to remind about.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,13 +16,7 @@ class RemindersController extends Notifier<bool> {
   Future<void> select(bool enabled) async {
     state = enabled;
     await ref.read(sharedPreferencesProvider).setBool(preferenceKey, enabled);
-    if (!enabled) return;
-    await markPermissionAsked();
-    try {
-      await ref.read(reminderSchedulerProvider).requestPermission();
-    } on Object {
-      return;
-    }
+    if (enabled) await ref.read(sharedPreferencesProvider).remove(permissionAskedKey);
   }
 
   bool get permissionAsked => ref.read(sharedPreferencesProvider).getBool(permissionAskedKey) ?? false;

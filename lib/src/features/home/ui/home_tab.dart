@@ -1,5 +1,6 @@
-// Start tab: today's date, entry counts, loans that need attention, quick actions, recently added items and
-// five pro tips. On wide screens the content is split into two columns.
+// Start tab: today's date, entry counts, loans and upkeep that need attention, quick actions (add an item,
+// lend, note a borrowed item, add upkeep), recently added items and five pro tips. On wide screens the content
+// is split into two columns.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
