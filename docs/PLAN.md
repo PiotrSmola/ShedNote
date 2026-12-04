@@ -245,7 +245,7 @@ Kept up to date while working, so the remaining work is always written down.
     quiet zone, PNGs on a white background, long table cells capped, up to 500 pages, page numbers via ARB,
     one paper job at a time
   - [x] PR and merge (#7)
-- [ ] Stage 7 backup (branch `feat/stage-7-backup`):
+- [x] Stage 7 backup (branch `feat/stage-7-backup`):
   - [x] export: consistent database copy, photos and manifest in a dated ZIP, shared; last-backup date kept
   - [x] import: untrusted ZIP checks (zip-slip, links, unknown files, size, manifest, schema), staging,
     integrity check, one-transaction restore, photo folder swap; clear messages for each problem
@@ -255,7 +255,7 @@ Kept up to date while working, so the remaining work is always written down.
     (and photo storage never reads or deletes outside `photos/`), negative zip64 sizes rejected and CRC checked,
     unpacking and the database check off the UI isolate, crash-safe photo handling, picker size check and
     cache cleanup, discard on every exit
-  - [ ] PR and merge (after stage 6)
+  - [x] PR and merge (#8)
   - [ ] later: read the entry count before building the entry list (memory cap on huge archives)
 - [ ] Stage 7 release (branch `chore/release-beta`):
   - [x] app icon (adaptive with a monochrome layer, legacy PNGs) and a monochrome notification icon
