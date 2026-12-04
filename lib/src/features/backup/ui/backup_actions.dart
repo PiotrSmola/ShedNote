@@ -146,7 +146,7 @@ class BackupReminderCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final last = ref.watch(lastBackupProvider);
     final today = ref.watch(todayProvider);
-    if (!backupIsDue(last, today)) return const SizedBox.shrink();
+    if (!ref.watch(backupDueProvider)) return const SizedBox.shrink();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),

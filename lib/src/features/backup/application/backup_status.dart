@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
 import '../../../core/time/dates.dart';
+import '../../../core/time/today.dart';
 
 const int backupReminderDays = 30;
 
@@ -27,3 +28,7 @@ final lastBackupProvider = NotifierProvider<LastBackupController, DateTime?>(Las
 
 bool backupIsDue(DateTime? lastBackup, DateTime today) =>
     lastBackup == null || daysUntil(today, lastBackup) > backupReminderDays;
+
+final backupDueProvider = Provider<bool>(
+  (ref) => backupIsDue(ref.watch(lastBackupProvider), ref.watch(todayProvider)),
+);

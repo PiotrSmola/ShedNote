@@ -11,6 +11,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/time/dates.dart';
 import '../../../core/time/today.dart';
 import '../../../core/widgets/festive_decorations.dart';
+import '../../backup/application/backup_status.dart';
 import '../../backup/ui/backup_actions.dart';
 import '../../items/domain/item_overview.dart';
 import '../../items/ui/item_detail_screen.dart';
@@ -47,7 +48,7 @@ class HomeTab extends ConsumerWidget {
     final overview = <Widget>[
       if (counts != null && counts.isEmpty) _WelcomeCard(onOpen: onOpen),
       if (counts != null && !counts.isEmpty) _CountGrid(counts: counts, onOpen: onOpen),
-      if (counts != null && !counts.isEmpty) const BackupReminderCard(),
+      if (counts != null && !counts.isEmpty && ref.watch(backupDueProvider)) const BackupReminderCard(),
       _Section(title: l10n.homeAttention, child: const _AttentionList()),
       _Section(title: l10n.homeQuickActions, child: const _QuickActions()),
     ];
