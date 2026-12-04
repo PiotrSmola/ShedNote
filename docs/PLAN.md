@@ -236,7 +236,7 @@ Kept up to date while working, so the remaining work is always written down.
     permission and scheduling, v2→v3 migration test
   - [x] PR and merge (#6)
   - [ ] verify notifications on a phone during manual beta testing
-- [ ] Stage 6 paper (branch `feat/stage-6-paper`):
+- [x] Stage 6 paper (branch `feat/stage-6-paper`):
   - [x] shared print style (embedded fonts with Polish letters, palette colours) and paper output (print, share, PDF→PNG)
   - [x] loan slip: A6 sheet with a QR code holding the same text, shared as PNG from the loan details
   - [x] switchboard sheet: A4 with the photo, numbered markers and the circuit table; print, share PDF or PNG
@@ -245,7 +245,7 @@ Kept up to date while working, so the remaining work is always written down.
     quiet zone, PNGs on a white background, long table cells capped, up to 500 pages, page numbers via ARB,
     one paper job at a time
   - [x] PR and merge (#7)
-- [ ] Stage 7 backup (branch `feat/stage-7-backup`):
+- [x] Stage 7 backup (branch `feat/stage-7-backup`):
   - [x] export: consistent database copy, photos and manifest in a dated ZIP, shared; last-backup date kept
   - [x] import: untrusted ZIP checks (zip-slip, links, unknown files, size, manifest, schema), staging,
     integrity check, one-transaction restore, photo folder swap; clear messages for each problem
@@ -255,9 +255,17 @@ Kept up to date while working, so the remaining work is always written down.
     (and photo storage never reads or deletes outside `photos/`), negative zip64 sizes rejected and CRC checked,
     unpacking and the database check off the UI isolate, crash-safe photo handling, picker size check and
     cache cleanup, discard on every exit
-  - [ ] PR and merge (after stage 6)
+  - [x] PR and merge (#8)
   - [ ] later: read the entry count before building the entry list (memory cap on huge archives)
-- [ ] Stage 7 release: app icon and a monochrome notification icon;
-  R8 release build; release workflow on tag `v*` publishing a pre-release APK; README (stack, features,
-  screenshots, install); tag `v0.9.0-beta.1`
+- [ ] Stage 7 release (branch `chore/release-beta`):
+  - [x] app icon (adaptive with a monochrome layer, legacy PNGs) and a monochrome notification icon
+  - [x] release build with R8 and resource shrinking; signing from `key.properties`, debug key otherwise
+  - [x] CI builds the release APK; release workflow on tag `v*` publishes a pre-release APK with SHA-256
+  - [x] README (features, architecture, stack, install, screenshots) and release notes
+  - [x] list and details split at a vertical hinge also on foldables narrower than a tablet
+  - [x] review fixes: hinge split only when both panes fit, version `0.9.0-beta.1` with the tag as version
+    name and the run number as version code, no stored checkout token in the release job, escaped signing
+    values, device-to-device transfer excluded like cloud backup, centred notification icon
+  - [ ] PR and merge (after stage 7 backup), tag `v0.9.0-beta.1`, check the published APK
+  - [ ] later: add signing secrets so updates keep one key
 - [ ] Release housekeeping: delete merged branches

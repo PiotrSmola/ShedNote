@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/layout/pane_split.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/list_detail_layout.dart';
@@ -36,7 +35,7 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final split = hasItems && PaneSplit.fits(constraints.maxWidth);
+        final split = hasItems && ListDetailLayout.fits(context, constraints);
         void open(int id) {
           if (split) {
             setState(() => _selectedId = id);

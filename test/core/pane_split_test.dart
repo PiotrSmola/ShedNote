@@ -1,5 +1,6 @@
-// Unit tests for the list-detail split: a comfortable list width without a hinge, the hinge position when
-// a vertical hinge or fold crosses the layout, and ignoring hinges that leave no room for a pane.
+// Unit tests for the list-detail split: when a layout splits (wide windows, or narrower ones with a vertical
+// hinge), a comfortable list width without a hinge, the hinge position when a vertical hinge or fold crosses
+// the layout, and ignoring hinges that leave no room for a pane.
 
 import 'dart:ui';
 
@@ -16,8 +17,24 @@ DisplayFeature _feature(Rect bounds, {DisplayFeatureType type = DisplayFeatureTy
 
 void main() {
   test('only wide layouts split', () {
-    expect(PaneSplit.fits(719), isFalse);
-    expect(PaneSplit.fits(720), isTrue);
+    expect(PaneSplit.fits(width: 719), isFalse);
+    expect(PaneSplit.fits(width: 720), isTrue);
+  });
+
+  test('a vertical hinge with room for both panes lets a narrower window split', () {
+    final fold = _feature(const Rect.fromLTWH(400, 0, 0, 670), type: DisplayFeatureType.fold);
+    expect(PaneSplit.fits(width: 714, features: [fold]), isTrue);
+    expect(PaneSplit.fits(width: 559, features: [fold]), isFalse);
+    expect(PaneSplit.fits(width: 592, left: 81, features: [fold]), isFalse);
+    expect(PaneSplit.fits(width: 714, left: 89, features: [fold]), isTrue);
+    expect(PaneSplit.fits(width: 714, features: [_feature(const Rect.fromLTWH(0, 330, 800, 0))]), isFalse);
+    expect(
+      PaneSplit.fits(
+        width: 714,
+        features: [_feature(const Rect.fromLTWH(380, 0, 40, 40), type: DisplayFeatureType.cutout)],
+      ),
+      isFalse,
+    );
   });
 
   test('without a hinge the list takes 40% within limits', () {

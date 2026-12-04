@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/layout/pane_split.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/list_detail_layout.dart';
@@ -37,7 +36,7 @@ class _LoansTabState extends ConsumerState<LoansTab> {
 
     return LayoutBuilder(
       builder: (context, constraints) =>
-          _build(context, loans, addLabel, PaneSplit.fits(constraints.maxWidth)),
+          _build(context, loans, addLabel, ListDetailLayout.fits(context, constraints)),
     );
   }
 
