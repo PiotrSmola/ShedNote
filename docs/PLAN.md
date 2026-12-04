@@ -232,7 +232,10 @@ Kept up to date while working, so the remaining work is always written down.
   - [x] loan slip: A6 sheet with a QR code holding the same text, shared as PNG from the loan details
   - [x] switchboard sheet: A4 with the photo, numbered markers and the circuit table; print, share PDF or PNG
   - [x] item inventory grouped by place; print or share PDF from the Items tab
-  - [ ] review, PR and merge (after stage 5)
+  - [x] review fixes: slip grows with its content (QR, hint and footer always fit), QR text capped with a
+    quiet zone, PNGs on a white background, long table cells capped, up to 500 pages, page numbers via ARB,
+    one paper job at a time
+  - [ ] PR and merge (after stage 5)
 - [ ] Stage 7 release: backup export/import (safe ZIP incl. upkeep tables, last-backup date for the Start
   reminder); app icon and a monochrome notification icon;
   R8 release build; release workflow on tag `v*` publishing a pre-release APK; README (stack, features,

@@ -1,4 +1,5 @@
-// Unit tests for the loan slip: the rows and QR text in both languages and a valid one-page PDF.
+// Unit tests for the loan slip: the rows and QR text in both languages, a valid one-page PDF, and a full
+// slip with a long note that still fits with a short enough QR text.
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -80,5 +81,21 @@ void main() {
     );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     expect(bytes.length, greaterThan(2000));
+  });
+
+  test('a full slip with a long note still fits and keeps the QR readable', () async {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final style = await PaperStyle.load(rootBundle);
+    final note = 'Zwrócić z kompletem pił i walizką, sprawdzić stan akumulatora. ' * 32;
+    final slip = loanSlipFor(
+      loan(dueAt: DateTime(2026, 5, 20), returnedAt: DateTime(2026, 5, 18), note: note),
+      en,
+      today: today,
+    );
+    expect(slip.rows, hasLength(6));
+    expect(slip.qrText.length, lessThan(400));
+    expect(slip.qrText, endsWith('…'));
+    final bytes = await buildLoanSlipPdf(slip, style, scanHint: en.loanSlipScan);
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
   });
 }

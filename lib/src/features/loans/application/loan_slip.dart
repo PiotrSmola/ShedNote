@@ -1,4 +1,4 @@
-// Loan slip: a small A6 sheet with what was lent, to or from whom and when, plus a QR code holding the same
+// Loan slip: an A6-wide sheet that grows with its content, with what was lent, to or from whom and when, plus a QR code holding the same
 // text so any phone camera can read it without the app. Shared as a PNG image.
 
 import 'dart:typed_data';
@@ -21,7 +21,13 @@ class LoanSlip {
   final List<(String, String)> rows;
   final String footer;
 
-  String get qrText => [title, for (final (label, value) in rows) '$label: $value'].join('\n');
+  String get qrText => [title, for (final (label, value) in rows) '$label: ${_clip(value)}'].join('\n');
+
+  static String _clip(String value) {
+    final runes = value.runes;
+    if (runes.length <= PaperStyle.qrValueChars) return value;
+    return '${String.fromCharCodes(runes.take(PaperStyle.qrValueChars)).trimRight()}…';
+  }
 }
 
 LoanSlip loanSlipFor(Loan loan, AppLocalizations l10n, {required DateTime today}) {
@@ -49,13 +55,9 @@ Future<Uint8List> buildLoanSlipPdf(LoanSlip slip, PaperStyle style, {required St
   final document = pw.Document(theme: style.theme, title: slip.title);
   document.addPage(
     pw.Page(
-      pageFormat: PdfPageFormat.a6.copyWith(
-        marginLeft: PaperStyle.margin / 1.5,
-        marginRight: PaperStyle.margin / 1.5,
-        marginTop: PaperStyle.margin / 1.5,
-        marginBottom: PaperStyle.margin / 1.5,
-      ),
+      pageFormat: PdfPageFormat(PdfPageFormat.a6.width, double.infinity, marginAll: PaperStyle.slipMargin),
       build: (context) => pw.Column(
+        mainAxisSize: pw.MainAxisSize.min,
         crossAxisAlignment: pw.CrossAxisAlignment.stretch,
         children: [
           style.header(slip.title),
@@ -65,14 +67,17 @@ Future<Uint8List> buildLoanSlipPdf(LoanSlip slip, PaperStyle style, {required St
             pw.Text(value, style: style.value, maxLines: 3),
             pw.SizedBox(height: PaperStyle.gapSm),
           ],
-          pw.Spacer(),
+          pw.SizedBox(height: PaperStyle.gapMd),
           pw.Center(
             child: pw.BarcodeWidget(
               barcode: pw.Barcode.qrCode(),
               data: slip.qrText,
-              width: 92,
-              height: 92,
+              width: PaperStyle.qrSize,
+              height: PaperStyle.qrSize,
+              padding: const pw.EdgeInsets.all(PaperStyle.qrQuietZone),
+              backgroundColor: style.surface,
               color: style.ink,
+              drawText: false,
             ),
           ),
           pw.SizedBox(height: PaperStyle.gapSm),

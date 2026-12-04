@@ -355,5 +355,6 @@
   "inventorySubtitle": "{count, plural, =1{1 rzecz} few{{count} rzeczy} many{{count} rzeczy} other{{count} rzeczy}} · {date}",
   "inventoryItem": "Rzecz",
   "inventoryStatus": "Stan",
-  "inventoryEmpty": "Brak rzeczy."
+  "inventoryEmpty": "Brak rzeczy.",
+  "paperFooterPage": "{footer} · strona {page} z {pages}"
 }

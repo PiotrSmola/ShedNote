@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/l10n.dart';
+import '../core/paper/paper_job.dart';
 import '../features/circuits/ui/circuits_tab.dart';
 import '../features/home/ui/home_tab.dart';
 import '../features/items/application/inventory_sheet.dart';
@@ -168,12 +169,14 @@ class _InventoryMenu extends ConsumerWidget {
         final messenger = ScaffoldMessenger.of(context);
         final exporter = ref.read(inventoryExporterProvider);
         try {
-          switch (action) {
-            case _InventoryAction.print:
-              await exporter.printSheet(l10n);
-            case _InventoryAction.sharePdf:
-              await exporter.sharePdf(l10n);
-          }
+          await ref
+              .read(paperJobProvider.notifier)
+              .run(
+                () => switch (action) {
+                  _InventoryAction.print => exporter.printSheet(l10n),
+                  _InventoryAction.sharePdf => exporter.sharePdf(l10n),
+                },
+              );
         } catch (_) {
           messenger.showSnackBar(SnackBar(content: Text(l10n.paperFailed)));
         }

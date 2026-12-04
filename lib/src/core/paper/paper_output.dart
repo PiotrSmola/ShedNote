@@ -3,11 +3,13 @@
 // derived from entry names as plain ASCII.
 
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../search/fold_for_search.dart';
+import '../theme/paper_style.dart';
 
 const int _maxStemLength = 40;
 
@@ -61,7 +63,16 @@ class SystemPaperOutput implements PaperOutput {
   Future<List<Uint8List>> rasterize(Uint8List pdf, {required double dpi}) async {
     final pages = <Uint8List>[];
     await for (final page in Printing.raster(pdf, dpi: dpi)) {
-      pages.add(await page.toPng());
+      final image = await page.toImage();
+      final recorder = ui.PictureRecorder();
+      ui.Canvas(recorder)
+        ..drawColor(PaperStyle.paper, ui.BlendMode.src)
+        ..drawImage(image, ui.Offset.zero, ui.Paint());
+      final flattened = await recorder.endRecording().toImage(image.width, image.height);
+      final data = await flattened.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      flattened.dispose();
+      pages.add(data!.buffer.asUint8List());
     }
     return pages;
   }

@@ -14,16 +14,25 @@ class PaperStyle {
   static const String _semiBoldAsset = 'assets/fonts/SourceSans3-SemiBold.ttf';
   static const String _headingAsset = 'assets/fonts/BarlowSemiCondensed-SemiBold.ttf';
 
+  static const Color paper = Color(0xFFFFFFFF);
+
   static const double margin = 36;
+  static const double slipMargin = 24;
   static const double gapXs = 3;
   static const double gapSm = 6;
   static const double gapMd = 12;
   static const double gapLg = 18;
   static const double rule = 0.6;
-  static const double radius = 4;
   static const double marker = 15;
   static const double markerBorder = 1.2;
   static const double cellPadding = 4;
+  static const double numberColumn = 34;
+  static const double maxPhotoHeight = 400;
+  static const double qrSize = 112;
+  static const double qrQuietZone = 8;
+  static const int qrValueChars = 160;
+  static const int maxCellLines = 12;
+  static const int maxPages = 500;
 
   final pw.Font regular;
   final pw.Font semiBold;
@@ -48,7 +57,7 @@ class PaperStyle {
   PdfColor get onAccent => _pdf(AppPalette.light.onAccent);
   PdfColor get accentSoft => _pdf(AppPalette.light.accentSoft);
   PdfColor get ruleColor => _pdf(AppPalette.light.rule);
-  PdfColor get surface => PdfColors.white;
+  PdfColor get surface => _pdf(paper);
 
   pw.ThemeData get theme => pw.ThemeData.withFont(base: regular, bold: semiBold).copyWith(
     defaultTextStyle: pw.TextStyle(font: regular, fontBold: semiBold, fontSize: 10, color: ink),
@@ -74,12 +83,18 @@ class PaperStyle {
     ],
   );
 
-  pw.Widget footer(pw.Context context, String text) => pw.Container(
-    alignment: pw.Alignment.centerRight,
-    margin: const pw.EdgeInsets.only(top: gapMd),
-    child: pw.Text(
-      context.pagesCount > 1 ? '$text · ${context.pageNumber}/${context.pagesCount}' : text,
-      style: small,
-    ),
+  pw.Widget footer(pw.Context context, String text, String Function(int page, int pages) paged) =>
+      pw.Container(
+        alignment: pw.Alignment.centerRight,
+        margin: const pw.EdgeInsets.only(top: gapMd),
+        child: pw.Text(
+          context.pagesCount > 1 ? paged(context.pageNumber, context.pagesCount) : text,
+          style: small,
+        ),
+      );
+
+  pw.Widget cell(String text, pw.TextStyle textStyle) => pw.Padding(
+    padding: const pw.EdgeInsets.all(cellPadding),
+    child: pw.Text(text, style: textStyle, maxLines: maxCellLines),
   );
 }

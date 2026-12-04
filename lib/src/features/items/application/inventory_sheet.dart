@@ -46,6 +46,7 @@ class InventoryLabels {
     required this.lentTo,
     required this.empty,
     required this.footer,
+    required this.footerPage,
   });
 
   factory InventoryLabels.of(AppLocalizations l10n, int count, DateTime today) {
@@ -59,6 +60,7 @@ class InventoryLabels {
       lentTo: l10n.itemStatusLentTo,
       empty: l10n.inventoryEmpty,
       footer: l10n.paperFooter(date),
+      footerPage: (page, pages) => l10n.paperFooterPage(l10n.paperFooter(date), page, pages),
     );
   }
 
@@ -70,15 +72,13 @@ class InventoryLabels {
   final String Function(String person) lentTo;
   final String empty;
   final String footer;
+  final String Function(int page, int pages) footerPage;
 }
 
 Future<Uint8List> buildInventoryPdf(List<ItemOverview> items, PaperStyle style, InventoryLabels labels) {
   final document = pw.Document(theme: style.theme, title: labels.title);
   final border = pw.BorderSide(color: style.ruleColor, width: PaperStyle.rule);
-  pw.Widget cell(String text, pw.TextStyle textStyle) => pw.Padding(
-    padding: const pw.EdgeInsets.all(PaperStyle.cellPadding),
-    child: pw.Text(text, style: textStyle),
-  );
+  final cell = style.cell;
   document.addPage(
     pw.MultiPage(
       pageFormat: PdfPageFormat.a4.copyWith(
@@ -87,7 +87,8 @@ Future<Uint8List> buildInventoryPdf(List<ItemOverview> items, PaperStyle style, 
         marginTop: PaperStyle.margin,
         marginBottom: PaperStyle.margin,
       ),
-      footer: (context) => style.footer(context, labels.footer),
+      maxPages: PaperStyle.maxPages,
+      footer: (context) => style.footer(context, labels.footer, labels.footerPage),
       build: (context) => [
         style.header(labels.title, subtitle: labels.subtitle),
         if (items.isEmpty) pw.Text(labels.empty, style: style.body),

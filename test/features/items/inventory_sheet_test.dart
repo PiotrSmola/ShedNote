@@ -14,12 +14,12 @@ import 'package:shednote/src/features/items/domain/item_overview.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  ItemOverview item(int id, String name, String place, {String? holder}) => ItemOverview(
+  ItemOverview item(int id, String name, String place, {String? holder, String note = ''}) => ItemOverview(
     item: Item(
       id: id,
       name: name,
       homePlace: place,
-      note: '',
+      note: note,
       searchText: '',
       createdAt: DateTime(2026),
       updatedAt: DateTime(2026),
@@ -70,5 +70,20 @@ void main() {
       InventoryLabels.of(lookupAppLocalizations(const Locale('pl')), 3, DateTime(2026, 12, 4)).subtitle,
       '3 rzeczy · 4 grudnia 2026',
     );
+  });
+
+  test('a huge place and a many-line note still produce a PDF', () async {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    final style = await PaperStyle.load(rootBundle);
+    final items = [
+      item(0, 'Notes', 'Garage', note: List.filled(80, 'line').join('\n')),
+      for (var i = 1; i <= 900; i++) item(i, 'Thing $i', 'Garage'),
+    ];
+    final bytes = await buildInventoryPdf(
+      items,
+      style,
+      InventoryLabels.of(l10n, items.length, DateTime(2026, 12, 4)),
+    );
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
   });
 }

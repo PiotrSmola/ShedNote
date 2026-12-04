@@ -26,6 +26,7 @@ class BoardSheetLabels {
     required this.feeds,
     required this.empty,
     required this.footer,
+    required this.footerPage,
   });
 
   factory BoardSheetLabels.of(AppLocalizations l10n, DateTime today) {
@@ -38,6 +39,7 @@ class BoardSheetLabels {
       feeds: l10n.circuitFeedsLabel,
       empty: l10n.boardSheetEmpty,
       footer: l10n.paperFooter(date),
+      footerPage: (page, pages) => l10n.paperFooterPage(l10n.paperFooter(date), page, pages),
     );
   }
 
@@ -48,9 +50,8 @@ class BoardSheetLabels {
   final String feeds;
   final String empty;
   final String footer;
+  final String Function(int page, int pages) footerPage;
 }
-
-const double _maxPhotoHeight = 400;
 
 Future<Uint8List> buildBoardSheetPdf({
   required Board board,
@@ -70,7 +71,8 @@ Future<Uint8List> buildBoardSheetPdf({
   document.addPage(
     pw.MultiPage(
       pageFormat: format,
-      footer: (context) => style.footer(context, labels.footer),
+      maxPages: PaperStyle.maxPages,
+      footer: (context) => style.footer(context, labels.footer, labels.footerPage),
       build: (context) => [
         style.header(board.name, subtitle: labels.subtitle),
         if (image != null) ...[
@@ -99,7 +101,7 @@ pw.Widget _photoWithMarkers(
   final imageSize = storedWidth != null && storedHeight != null
       ? PdfPoint(storedWidth.toDouble(), storedHeight.toDouble())
       : PdfPoint((image.width ?? 1).toDouble(), (image.height ?? 1).toDouble());
-  final fitted = fitContain(Size(imageSize.x, imageSize.y), Size(width, _maxPhotoHeight));
+  final fitted = fitContain(Size(imageSize.x, imageSize.y), Size(width, PaperStyle.maxPhotoHeight));
   const half = PaperStyle.marker / 2;
   return pw.Center(
     child: pw.SizedBox(
@@ -133,15 +135,12 @@ pw.Widget _photoWithMarkers(
 }
 
 pw.Widget _circuitTable(List<Circuit> circuits, PaperStyle style, BoardSheetLabels labels) {
-  pw.Widget cell(String text, pw.TextStyle textStyle) => pw.Padding(
-    padding: const pw.EdgeInsets.all(PaperStyle.cellPadding),
-    child: pw.Text(text, style: textStyle),
-  );
+  final cell = style.cell;
   final border = pw.BorderSide(color: style.ruleColor, width: PaperStyle.rule);
   return pw.Table(
     border: pw.TableBorder(horizontalInside: border, bottom: border, top: border),
     columnWidths: const {
-      0: pw.FixedColumnWidth(34),
+      0: pw.FixedColumnWidth(PaperStyle.numberColumn),
       1: pw.FlexColumnWidth(3),
       2: pw.FlexColumnWidth(2.5),
       3: pw.FlexColumnWidth(4),

@@ -34,13 +34,13 @@ void main() {
     createdAt: DateTime(2026),
   );
 
-  Circuit circuit(int number, {double? x, double? y}) => Circuit(
+  Circuit circuit(int number, {double? x, double? y, String feeds = 'Lodówka, czajnik'}) => Circuit(
     id: number,
     boardId: 1,
     number: number,
     name: 'Gniazdka $number',
     area: 'Kuchnia',
-    feeds: 'Lodówka, czajnik',
+    feeds: feeds,
     x: x,
     y: y,
     searchText: '',
@@ -90,5 +90,19 @@ void main() {
       labels: labels,
     );
     expect(bytes.length, greaterThan(10000));
+  });
+
+  test('a very long feeds text is cut instead of breaking the sheet', () async {
+    final bytes = await buildBoardSheetPdf(
+      board: board(),
+      circuits: [
+        circuit(1, feeds: 'Gniazdko, lampa, ' * 120),
+        circuit(2),
+      ],
+      photo: null,
+      style: style,
+      labels: labels,
+    );
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
   });
 }

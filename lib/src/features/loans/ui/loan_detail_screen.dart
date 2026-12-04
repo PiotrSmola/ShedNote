@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/paper/paper_job.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -62,7 +63,9 @@ class LoanDetailScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await ref.read(loanSlipExporterProvider).share(loan, l10n);
+      await ref
+          .read(paperJobProvider.notifier)
+          .run(() => ref.read(loanSlipExporterProvider).share(loan, l10n));
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.paperFailed)));
     }

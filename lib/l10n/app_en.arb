@@ -620,5 +620,19 @@
   },
   "inventoryItem": "Item",
   "inventoryStatus": "Status",
-  "inventoryEmpty": "No items yet."
+  "inventoryEmpty": "No items yet.",
+  "paperFooterPage": "{footer} · page {page} of {pages}",
+  "@paperFooterPage": {
+    "placeholders": {
+      "footer": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  }
 }

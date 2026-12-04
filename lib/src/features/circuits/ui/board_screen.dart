@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/paper/paper_job.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -91,7 +92,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
     Future<void> export(Future<void> Function() run) async {
       final messenger = ScaffoldMessenger.of(context);
       try {
-        await run();
+        await ref.read(paperJobProvider.notifier).run(run);
       } catch (_) {
         messenger.showSnackBar(SnackBar(content: Text(l10n.paperFailed)));
       }
