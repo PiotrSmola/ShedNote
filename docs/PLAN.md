@@ -234,7 +234,8 @@ Kept up to date while working, so the remaining work is always written down.
   - [x] unit, widget and screenshot tests
   - [x] review fixes: keep shown notifications, no VIBRATE, finished one-offs stay finished, robust
     permission and scheduling, v2→v3 migration test
-  - [ ] PR and merge; verify notifications on a phone during manual beta testing
+  - [x] PR and merge (#6)
+  - [ ] verify notifications on a phone during manual beta testing
 - [ ] Stage 6 paper (branch `feat/stage-6-paper`):
   - [x] shared print style (embedded fonts with Polish letters, palette colours) and paper output (print, share, PDF→PNG)
   - [x] loan slip: A6 sheet with a QR code holding the same text, shared as PNG from the loan details
@@ -243,7 +244,7 @@ Kept up to date while working, so the remaining work is always written down.
   - [x] review fixes: slip grows with its content (QR, hint and footer always fit), QR text capped with a
     quiet zone, PNGs on a white background, long table cells capped, up to 500 pages, page numbers via ARB,
     one paper job at a time
-  - [ ] PR and merge (after stage 5)
+  - [x] PR and merge (#7)
 - [ ] Stage 7 backup (branch `feat/stage-7-backup`):
   - [x] export: consistent database copy, photos and manifest in a dated ZIP, shared; last-backup date kept
   - [x] import: untrusted ZIP checks (zip-slip, links, unknown files, size, manifest, schema), staging,
