@@ -257,7 +257,12 @@ Kept up to date while working, so the remaining work is always written down.
     cache cleanup, discard on every exit
   - [ ] PR and merge (after stage 6)
   - [ ] later: read the entry count before building the entry list (memory cap on huge archives)
-- [ ] Stage 7 release: app icon and a monochrome notification icon;
-  R8 release build; release workflow on tag `v*` publishing a pre-release APK; README (stack, features,
-  screenshots, install); tag `v0.9.0-beta.1`
+- [ ] Stage 7 release (branch `chore/release-beta`):
+  - [x] app icon (adaptive with a monochrome layer, legacy PNGs) and a monochrome notification icon
+  - [x] release build with R8 and resource shrinking; signing from `key.properties`, debug key otherwise
+  - [x] CI builds the release APK; release workflow on tag `v*` publishes a pre-release APK with SHA-256
+  - [x] README (features, architecture, stack, install, screenshots) and release notes
+  - [x] list and details split at a vertical hinge also on foldables narrower than a tablet
+  - [ ] PR and merge (after stage 7 backup), tag `v0.9.0-beta.1`, check the published APK
+  - [ ] later: add signing secrets so updates keep one key
 - [ ] Release housekeeping: delete merged branches
