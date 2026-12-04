@@ -62,7 +62,7 @@ class LocalNotificationsScheduler implements ReminderScheduler {
       tz.setLocalLocation(tz.UTC);
     }
     await _plugin.initialize(
-      settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')),
+      settings: const InitializationSettings(android: AndroidInitializationSettings('ic_stat_shednote')),
     );
   }
 
