@@ -571,5 +571,68 @@
   "upkeepNotFound": "This entry no longer exists.",
   "homeCountUpkeep": "Upkeep within 30 days",
   "actionAddUpkeep": "Add upkeep",
-  "homeWelcomeUpkeep": "Plan inspections and services, and get a reminder before they are due."
+  "homeWelcomeUpkeep": "Plan inspections and services, and get a reminder before they are due.",
+  "loanSlipTitle": "Loan slip",
+  "loanSlipItem": "Item",
+  "loanSlipLentTo": "Lent to",
+  "loanSlipBorrowedFrom": "Borrowed from",
+  "loanSlipSince": "Since",
+  "loanSlipDue": "Due back by",
+  "loanSlipReturned": "Returned",
+  "loanSlipNote": "Note",
+  "loanSlipScan": "Scan with a phone camera to read the details.",
+  "loanSlipFileName": "loan-slip.png",
+  "actionShareSlip": "Share loan slip",
+  "paperFooter": "Prepared in ShedNote · {date}",
+  "@paperFooter": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paperFailed": "Could not prepare the document.",
+  "boardSheetSubtitle": "Switchboard · {date}",
+  "@boardSheetSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "boardSheetNumber": "No.",
+  "boardSheetArea": "Area",
+  "boardSheetEmpty": "No circuits yet.",
+  "actionPrintPdf": "Print or save PDF",
+  "actionSharePdf": "Share PDF",
+  "actionSharePng": "Share image (PNG)",
+  "inventoryTitle": "Item inventory",
+  "inventorySubtitle": "{count, plural, =1{1 item} other{{count} items}} · {date}",
+  "@inventorySubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryItem": "Item",
+  "inventoryStatus": "Status",
+  "inventoryEmpty": "No items yet.",
+  "paperFooterPage": "{footer} · page {page} of {pages}",
+  "@paperFooterPage": {
+    "placeholders": {
+      "footer": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  }
 }

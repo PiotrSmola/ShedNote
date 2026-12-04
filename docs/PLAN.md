@@ -108,7 +108,7 @@ User-entered names keep their original spelling.
 | State | `flutter_riverpod` (no code generation). Providers expose drift streams. |
 | Data | SQLite via `drift` + `drift_flutter`, generated with `drift_dev` / `build_runner`. Versioned schema with explicit migrations. |
 | Photos & sharing | `image_picker` (max 1600 px, quality 80), `image_cropper` (crop/rotate), `path_provider`, `share_plus`. Photos copied into the app documents dir; DB stores relative paths. |
-| Paper | `pdf` + `printing` (A4 sheets, Android print dialog), `qr_flutter` (loan slip QR). |
+| Paper | `pdf` (A4/A6 sheets with embedded app fonts, QR code via its barcode widget) + `printing` (Android print dialog, PDF pages rendered to PNG); files shared through `share_plus`. |
 | Reminders | `flutter_local_notifications` + `timezone` + `flutter_timezone`; inexact scheduling (no exact-alarm permission), rescheduled on app start and after every change. |
 | Backup | `archive` for a ZIP (database + photos + manifest), shared via `share_plus`, imported via `file_picker`. |
 | i18n & prefs | `flutter_localizations`, `intl`, `gen_l10n` with ARB files (PL/EN); `shared_preferences` for the language choice. |
@@ -227,7 +227,15 @@ Kept up to date while working, so the remaining work is always written down.
   - [x] review fixes: keep shown notifications, no VIBRATE, finished one-offs stay finished, robust
     permission and scheduling, v2→v3 migration test
   - [ ] PR and merge; verify notifications on a phone during manual beta testing
-- [ ] Stage 6 paper: loan slip PNG with QR; switchboard A4 PDF/PNG with print; inventory PDF
+- [ ] Stage 6 paper (branch `feat/stage-6-paper`):
+  - [x] shared print style (embedded fonts with Polish letters, palette colours) and paper output (print, share, PDF→PNG)
+  - [x] loan slip: A6 sheet with a QR code holding the same text, shared as PNG from the loan details
+  - [x] switchboard sheet: A4 with the photo, numbered markers and the circuit table; print, share PDF or PNG
+  - [x] item inventory grouped by place; print or share PDF from the Items tab
+  - [x] review fixes: slip grows with its content (QR, hint and footer always fit), QR text capped with a
+    quiet zone, PNGs on a white background, long table cells capped, up to 500 pages, page numbers via ARB,
+    one paper job at a time
+  - [ ] PR and merge (after stage 5)
 - [ ] Stage 7 release: backup export/import (safe ZIP incl. upkeep tables, last-backup date for the Start
   reminder); app icon and a monochrome notification icon;
   R8 release build; release workflow on tag `v*` publishing a pre-release APK; README (stack, features,

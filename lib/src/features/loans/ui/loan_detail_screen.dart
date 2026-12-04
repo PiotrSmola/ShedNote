@@ -1,10 +1,12 @@
-// Loan details: what, who and when, with "Mark as returned", "Remind" (share sheet), edit and delete.
+// Loan details: what, who and when, with "Mark as returned", "Remind" (share sheet), a loan slip with a QR
+// code shared as an image, edit and delete.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/paper/paper_job.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
@@ -13,6 +15,7 @@ import '../../../core/widgets/confirm_delete_dialog.dart';
 import '../../../core/widgets/readable_width.dart';
 import '../../items/ui/item_detail_screen.dart';
 import '../application/loan_reminder.dart';
+import '../application/loan_slip.dart';
 import '../application/loans_providers.dart';
 import '../domain/loan_status.dart';
 import 'loan_form_screen.dart';
@@ -56,6 +59,18 @@ class LoanDetailScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _shareSlip(BuildContext context, WidgetRef ref, Loan loan) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref
+          .read(paperJobProvider.notifier)
+          .run(() => ref.read(loanSlipExporterProvider).share(loan, l10n));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.paperFailed)));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -76,6 +91,7 @@ class LoanDetailScreen extends ConsumerWidget {
               onDelete: () => _delete(context, ref, loan),
               onEdit: () => Navigator.of(context).push(LoanFormScreen.editRoute(loan)),
               onRemind: () => _remind(context, ref, loan),
+              onShareSlip: () => _shareSlip(context, ref, loan),
               onReturn: () =>
                   ref.read(loansRepositoryProvider).markReturned(loan.id, ref.read(clockProvider)()),
             ),
@@ -89,6 +105,7 @@ class _LoanDetails extends ConsumerWidget {
     required this.onDelete,
     required this.onEdit,
     required this.onRemind,
+    required this.onShareSlip,
     required this.onReturn,
   });
 
@@ -96,6 +113,7 @@ class _LoanDetails extends ConsumerWidget {
   final VoidCallback onDelete;
   final VoidCallback onEdit;
   final VoidCallback onRemind;
+  final VoidCallback onShareSlip;
   final VoidCallback onReturn;
 
   @override
@@ -124,6 +142,11 @@ class _LoanDetails extends ConsumerWidget {
       appBar: AppBar(
         title: Text(loan.itemName),
         actions: [
+          IconButton(
+            tooltip: l10n.actionShareSlip,
+            icon: const Icon(Icons.qr_code_2),
+            onPressed: onShareSlip,
+          ),
           IconButton(tooltip: l10n.actionEdit, icon: const Icon(Icons.edit_outlined), onPressed: onEdit),
           IconButton(tooltip: l10n.actionDelete, icon: const Icon(Icons.delete_outline), onPressed: onDelete),
         ],

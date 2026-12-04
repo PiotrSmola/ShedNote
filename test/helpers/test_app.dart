@@ -1,5 +1,6 @@
-// Test helpers: an in-memory database, a temporary storage root, a fake photo picker and a ready-made
-// widget harness wired with the same providers and localisations as the real app.
+// Test helpers: an in-memory database, a temporary storage root, fakes for the photo picker, notifications
+// and paper output, and a ready-made widget harness wired with the same providers and localisations as the
+// real app.
 
 import 'dart:io';
 
@@ -14,6 +15,7 @@ import 'package:shednote/src/app/app.dart';
 import 'package:shednote/src/app/feature_overrides.dart';
 import 'package:shednote/src/core/database/app_database.dart';
 import 'package:shednote/src/core/notifications/reminder_scheduler.dart';
+import 'package:shednote/src/core/paper/paper_output.dart';
 import 'package:shednote/src/core/photos/photo_cropper.dart';
 import 'package:shednote/src/core/photos/photo_picker.dart';
 import 'package:shednote/src/core/providers.dart';
@@ -80,6 +82,34 @@ class FakeReminderScheduler implements ReminderScheduler {
       batches.add(List.of(reminders));
 }
 
+class FakePaperOutput implements PaperOutput {
+  final List<(String, Uint8List)> printed = [];
+  final List<(List<PaperFile>, String?)> shared = [];
+  final List<double> rasterized = [];
+
+  static final Uint8List png = Uint8List.fromList([0x89, 0x50, 0x4e, 0x47]);
+
+  @override
+  Future<void> printPdf(Uint8List pdf, {required String jobName}) async => printed.add((jobName, pdf));
+
+  @override
+  Future<void> share(List<PaperFile> files, {String? text}) async => shared.add((files, text));
+
+  @override
+  Future<List<Uint8List>> rasterize(Uint8List pdf, {required double dpi}) async {
+    rasterized.add(dpi);
+    return [png];
+  }
+}
+
+Future<void> waitUntil(WidgetTester tester, bool Function() done) async {
+  for (var i = 0; i < 200 && !done(); i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  await tester.pumpAndSettle();
+}
+
 class FakeTextSharer implements TextSharer {
   final List<String> shared = [];
 
@@ -97,6 +127,7 @@ class TestHarness {
   final FakePhotoCropper cropper = FakePhotoCropper();
   final FakeTextSharer sharer = FakeTextSharer();
   final FakeReminderScheduler reminders = FakeReminderScheduler();
+  final FakePaperOutput paper = FakePaperOutput();
   DateTime now = DateTime(2026, 5, 10, 12);
 
   static Future<TestHarness> create({Map<String, Object> preferences = const {}}) async {
@@ -117,6 +148,7 @@ class TestHarness {
     photoPickerProvider.overrideWithValue(picker),
     photoCropperProvider.overrideWithValue(cropper),
     reminderSchedulerProvider.overrideWithValue(reminders),
+    paperOutputProvider.overrideWithValue(paper),
     clockProvider.overrideWithValue(() => now),
     textSharerProvider.overrideWithValue(sharer),
     ...featureOverrides,
