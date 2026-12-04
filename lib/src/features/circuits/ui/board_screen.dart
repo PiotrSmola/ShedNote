@@ -1,6 +1,6 @@
 // One switchboard: the zoomable photo with numbered markers above (or, in landscape, beside) the list of
 // circuits. Tapping a row or marker selects the circuit; "Mark on photo" switches to placement mode where
-// the next photo tap sets its position.
+// the next photo tap sets its position. The menu prints the board as an A4 sheet or shares it as PDF or PNG.
 
 import 'dart:math' as math;
 
@@ -14,12 +14,13 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/confirm_delete_dialog.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../application/board_sheet.dart';
 import '../application/circuits_providers.dart';
 import 'board_form_screen.dart';
 import 'circuit_form_screen.dart';
 import 'widgets/board_photo_viewer.dart';
 
-enum _BoardAction { edit, delete }
+enum _BoardAction { print, sharePdf, sharePng, edit, delete }
 
 enum _CircuitAction { edit, place, delete }
 
@@ -85,7 +86,24 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
 
   Future<void> _onBoardAction(Board board, _BoardAction action) async {
     final navigator = Navigator.of(context);
+    final l10n = context.l10n;
+    final exporter = ref.read(boardSheetExporterProvider);
+    Future<void> export(Future<void> Function() run) async {
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        await run();
+      } catch (_) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.paperFailed)));
+      }
+    }
+
     switch (action) {
+      case _BoardAction.print:
+        await export(() => exporter.printSheet(board.id, l10n));
+      case _BoardAction.sharePdf:
+        await export(() => exporter.sharePdf(board.id, l10n));
+      case _BoardAction.sharePng:
+        await export(() => exporter.sharePng(board.id, l10n));
       case _BoardAction.edit:
         await navigator.push(BoardFormScreen.route(board: board));
       case _BoardAction.delete:
@@ -218,6 +236,10 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
             tooltip: l10n.actionMore,
             onSelected: (action) => _onBoardAction(current, action),
             itemBuilder: (_) => [
+              PopupMenuItem(value: _BoardAction.print, child: Text(l10n.actionPrintPdf)),
+              PopupMenuItem(value: _BoardAction.sharePdf, child: Text(l10n.actionSharePdf)),
+              PopupMenuItem(value: _BoardAction.sharePng, child: Text(l10n.actionSharePng)),
+              const PopupMenuDivider(),
               PopupMenuItem(value: _BoardAction.edit, child: Text(l10n.actionEdit)),
               PopupMenuItem(value: _BoardAction.delete, child: Text(l10n.actionDelete)),
             ],

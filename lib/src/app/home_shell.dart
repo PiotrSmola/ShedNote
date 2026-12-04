@@ -1,13 +1,16 @@
 // Main screen with the Start, Items, Loans, Upkeep and Circuits tabs, each keeping its own state, plus the
-// shared app bar with search and settings. Navigation adapts to the window: a bottom bar on compact widths, a
-// side rail from 600 dp (scrolling when the window is too short for all tabs) and a rail with labels from
-// 1200 dp. Content stays clear of display cutouts and the system gesture area on every side.
+// shared app bar with search and settings (and, on Items, printing or sharing the inventory). Navigation
+// adapts to the window: a bottom bar on compact widths, a side rail from 600 dp (scrolling when the window is
+// too short for all tabs) and a rail with labels from 1200 dp. Content stays clear of display cutouts and the
+// system gesture area on every side.
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/l10n.dart';
 import '../features/circuits/ui/circuits_tab.dart';
 import '../features/home/ui/home_tab.dart';
+import '../features/items/application/inventory_sheet.dart';
 import '../features/items/ui/items_tab.dart';
 import '../features/loans/ui/loans_tab.dart';
 import '../features/search/ui/search_screen.dart';
@@ -67,6 +70,7 @@ class _HomeShellState extends State<HomeShell> {
     final appBar = AppBar(
       title: Text(_index == 0 ? l10n.appTitle : destinations[_index].label),
       actions: [
+        if (_index == 1) const _InventoryMenu(),
         IconButton(
           tooltip: l10n.actionSearch,
           icon: const Icon(Icons.search),
@@ -145,6 +149,39 @@ class _HomeShellState extends State<HomeShell> {
           ),
         );
       },
+    );
+  }
+}
+
+enum _InventoryAction { print, sharePdf }
+
+class _InventoryMenu extends ConsumerWidget {
+  const _InventoryMenu();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return PopupMenuButton<_InventoryAction>(
+      tooltip: l10n.inventoryTitle,
+      icon: const Icon(Icons.print_outlined),
+      onSelected: (action) async {
+        final messenger = ScaffoldMessenger.of(context);
+        final exporter = ref.read(inventoryExporterProvider);
+        try {
+          switch (action) {
+            case _InventoryAction.print:
+              await exporter.printSheet(l10n);
+            case _InventoryAction.sharePdf:
+              await exporter.sharePdf(l10n);
+          }
+        } catch (_) {
+          messenger.showSnackBar(SnackBar(content: Text(l10n.paperFailed)));
+        }
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(value: _InventoryAction.print, child: Text(l10n.actionPrintPdf)),
+        PopupMenuItem(value: _InventoryAction.sharePdf, child: Text(l10n.actionSharePdf)),
+      ],
     );
   }
 }
