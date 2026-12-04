@@ -1,6 +1,6 @@
-# ShedNote — rules for contributors and agents
+# Contributing to ShedNote
 
-These rules apply to every change, whether written by a person or an agent. The product scope and data model
+These rules apply to every change. The product scope and data model
 live in [docs/PLAN.md](docs/PLAN.md); read it before working on a feature. If a change conflicts with the plan,
 stop and ask instead of silently diverging.
 
@@ -78,8 +78,8 @@ flutter test
 
 - Conventional Commits in English: `feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`, `ci:`.
 - Author: `Piotr Smoła <piotrsmola2002@gmail.com>`.
-- **No AI attribution anywhere**: no `Co-Authored-By` trailers, no mentions of AI tools or assistants in
-  commits, branch names, PR titles/descriptions, code, docs or release notes.
+- No `Co-Authored-By` trailers and no tool credits in commits, branch names, PR titles or descriptions, code,
+  docs or release notes.
 - Branches: `feat/…`, `fix/…`, `docs/…`, `chore/…`, `ci/…`, one stage or topic per branch.
 - Flow: branch → commits → PR → review against this file → merge into `main`.
 - Never commit secrets: keystores, `key.properties`, `.env`, signing passwords.
@@ -91,7 +91,7 @@ flutter test
 
 ## Review checklist
 
-Reviewers (people or the `rules-reviewer` agent in `.claude/agents/`) check every PR against:
+Reviewers check every PR against:
 
 1. Scope matches `docs/PLAN.md`.
 2. Only one header comment per hand-written Dart file.
@@ -100,4 +100,4 @@ Reviewers (people or the `rules-reviewer` agent in `.claude/agents/`) check ever
 5. `search_text` maintained on writes; relative photo paths; image-normalised marker coordinates.
 6. Schema changes have migrations and tests.
 7. Quality gate passes.
-8. Commit messages follow Conventional Commits; no AI attribution; no secrets.
+8. Commit messages follow Conventional Commits; no co-author trailers or tool credits; no secrets.
