@@ -10,7 +10,7 @@ export 'loan_direction.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [Items, Loans, Boards, Circuits])
+@DriftDatabase(tables: [Items, Loans, Boards, Circuits, UpkeepTasks, UpkeepLog])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -31,7 +31,7 @@ BEGIN
 END''';
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   Future<Set<String>> referencedPhotoPaths() async {
     final itemPaths =
@@ -59,6 +59,12 @@ END''';
       if (from < 2) {
         await m.addColumn(items, items.icon);
         await m.addColumn(circuits, circuits.area);
+      }
+      if (from < 3) {
+        await m.createTable(upkeepTasks);
+        await m.createTable(upkeepLog);
+        await m.createIndex(upkeepTasksNextDue);
+        await m.createIndex(upkeepLogTask);
       }
     },
     beforeOpen: (details) async {

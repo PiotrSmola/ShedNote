@@ -1,4 +1,4 @@
-// Read-only queries for the Start tab: counts, loans that need attention and recently added items.
+// Read-only queries for the Start tab: counts, loans and upkeep that need attention and recently added items.
 
 import 'package:drift/drift.dart';
 
@@ -11,15 +11,18 @@ class HomeRepository {
 
   final AppDatabase _db;
 
-  Stream<HomeCounts> watchCounts() {
+  Stream<HomeCounts> watchCounts(DateTime upkeepSoonBy) {
     return _db
         .customSelect(
           'SELECT '
           '(SELECT COUNT(*) FROM items) AS items, '
           "(SELECT COUNT(*) FROM loans WHERE returned_at IS NULL AND direction = 'lentOut') AS lent_out, "
           "(SELECT COUNT(*) FROM loans WHERE returned_at IS NULL AND direction = 'borrowed') AS borrowed, "
-          '(SELECT COUNT(*) FROM boards) AS boards',
-          readsFrom: {_db.items, _db.loans, _db.boards},
+          '(SELECT COUNT(*) FROM boards) AS boards, '
+          '(SELECT COUNT(*) FROM upkeep_tasks) AS upkeep, '
+          '(SELECT COUNT(*) FROM upkeep_tasks WHERE next_due_at <= ?) AS upkeep_soon',
+          variables: [Variable<DateTime>(upkeepSoonBy)],
+          readsFrom: {_db.items, _db.loans, _db.boards, _db.upkeepTasks},
         )
         .watchSingle()
         .map(
@@ -28,6 +31,8 @@ class HomeRepository {
             lentOut: row.read<int>('lent_out'),
             borrowed: row.read<int>('borrowed'),
             boards: row.read<int>('boards'),
+            upkeep: row.read<int>('upkeep'),
+            upkeepSoon: row.read<int>('upkeep_soon'),
           ),
         );
   }
@@ -36,6 +41,13 @@ class HomeRepository {
     final query = _db.select(_db.loans)
       ..where((t) => t.returnedAt.isNull() & t.dueAt.isSmallerOrEqualValue(lastDay))
       ..orderBy([(t) => OrderingTerm.asc(t.dueAt), (t) => OrderingTerm.asc(t.id)]);
+    return query.watch();
+  }
+
+  Stream<List<UpkeepTask>> watchUpkeepDueBy(DateTime lastDay) {
+    final query = _db.select(_db.upkeepTasks)
+      ..where((t) => t.nextDueAt.isSmallerOrEqualValue(lastDay))
+      ..orderBy([(t) => OrderingTerm.asc(t.nextDueAt), (t) => OrderingTerm.asc(t.id)]);
     return query.watch();
   }
 

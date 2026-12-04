@@ -1,5 +1,5 @@
-// Drift table definitions (schema v2): items with an optional symbol, loans, switchboards and circuits with
-// the area they cover (see docs/PLAN.md §4).
+// Drift table definitions (schema v3): items with an optional symbol, loans, switchboards, circuits with
+// the area they cover, upkeep schedules and their history (see docs/PLAN.md §4).
 
 import 'package:drift/drift.dart';
 
@@ -66,4 +66,29 @@ class Circuits extends Table {
   List<String> get customConstraints => [
     'CHECK ((x IS NULL AND y IS NULL) OR (x BETWEEN 0 AND 1 AND y BETWEEN 0 AND 1))',
   ];
+}
+
+@TableIndex(name: 'upkeep_tasks_next_due', columns: {#nextDueAt})
+class UpkeepTasks extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: FieldLimits.shortText)();
+  TextColumn get kind => text().withDefault(const Constant('other'))();
+  TextColumn get subject => text().withLength(max: FieldLimits.shortText).withDefault(const Constant(''))();
+  IntColumn get intervalMonths => integer().nullable()();
+  DateTimeColumn get nextDueAt => dateTime().nullable()();
+  TextColumn get note => text().withLength(max: FieldLimits.longText).withDefault(const Constant(''))();
+  TextColumn get searchText => text()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  List<String> get customConstraints => ['CHECK (interval_months IS NULL OR interval_months > 0)'];
+}
+
+@DataClassName('UpkeepLogEntry')
+@TableIndex(name: 'upkeep_log_task', columns: {#taskId})
+class UpkeepLog extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get taskId => integer().references(UpkeepTasks, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get doneAt => dateTime()();
+  TextColumn get note => text().withLength(max: FieldLimits.longText).withDefault(const Constant(''))();
 }

@@ -17,8 +17,12 @@
   "homeCountSemantics": "{label}: {count}",
   "@homeCountSemantics": {
     "placeholders": {
-      "label": {"type": "String"},
-      "count": {"type": "int"}
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
     }
   },
   "actionEdit": "Edit",
@@ -224,8 +228,8 @@
       }
     }
   },
-  "searchHint": "Search items, people, circuits",
-  "searchPrompt": "Type a name, place, person, room or device.",
+  "searchHint": "Search items, people, upkeep, circuits",
+  "searchPrompt": "Type a name, place, person, room, device or car.",
   "searchNoResults": "Nothing found for “{query}”.",
   "@searchNoResults": {
     "placeholders": {
@@ -437,5 +441,135 @@
   "actionAddItem": "Add item",
   "actionLendItem": "Lend an item",
   "actionNoteBorrowed": "I borrowed something",
-  "actionAddBoard": "Add switchboard"
+  "actionAddBoard": "Add switchboard",
+  "reminderTitle": "{days, plural, =1{Tomorrow: {name}} other{In {days} days: {name}}}",
+  "@reminderTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderUpkeepBody": "Due {date}",
+  "@reminderUpkeepBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderUpkeepBodySubject": "{subject} · due {date}",
+  "@reminderUpkeepBodySubject": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderLentOutBody": "{person} should give it back by {date}",
+  "@reminderLentOutBody": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderBorrowedBody": "Give it back to {person} by {date}",
+  "@reminderBorrowedBody": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderChannelName": "Reminders",
+  "reminderChannelDescription": "Due dates of loans and upkeep",
+  "settingsReminders": "Reminders",
+  "remindersSwitch": "Due-date notifications",
+  "remindersHint": "At 9:00, 7 days and 1 day before a loan or upkeep is due",
+  "tabUpkeep": "Upkeep",
+  "upkeepAdd": "Add upkeep",
+  "upkeepAddFirst": "Add the first one",
+  "upkeepEmpty": "Nothing scheduled yet. Add the boiler service, the chimney sweep or the car inspection and get a reminder in time.",
+  "upkeepSelectHint": "Choose an entry to see its details.",
+  "upkeepNew": "New upkeep",
+  "upkeepEdit": "Edit upkeep",
+  "upkeepTemplateTitle": "Start from a template",
+  "upkeepTemplateCustom": "Something else",
+  "upkeepKindLabel": "Kind",
+  "upkeepKindCarInspection": "Car inspection",
+  "upkeepKindCarInsurance": "Car insurance (OC)",
+  "upkeepKindBoilerService": "Gas boiler service",
+  "upkeepKindChimneySweep": "Chimney sweep inspection",
+  "upkeepKindFireExtinguisher": "Fire extinguisher check",
+  "upkeepKindSmokeDetector": "Smoke and CO detector battery",
+  "upkeepKindWaterFilter": "Water filter change",
+  "upkeepKindAirConditioning": "Air-conditioning service",
+  "upkeepKindGutters": "Gutter cleaning",
+  "upkeepKindOther": "Other",
+  "upkeepNameLabel": "Name",
+  "upkeepNameRequired": "Enter a name.",
+  "upkeepSubjectLabel": "Object or place (optional)",
+  "upkeepSubjectHint": "e.g. Skoda Fabia, boiler room",
+  "upkeepSubjectTitle": "Object or place",
+  "upkeepIntervalLabel": "Repeats",
+  "upkeepIntervalNone": "Once, no repeat",
+  "upkeepIntervalMonths": "{count, plural, =1{Every month} other{Every {count} months}}",
+  "@upkeepIntervalMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "upkeepLastDoneLabel": "Last done (optional)",
+  "upkeepLastDoneNone": "Not recorded",
+  "upkeepNextDueLabel": "Next date",
+  "upkeepMarkDone": "Mark as done",
+  "upkeepDoneOnLabel": "Done on",
+  "upkeepDoneNoteLabel": "Note (optional)",
+  "upkeepHistory": "History",
+  "upkeepHistoryEmpty": "Not done yet.",
+  "upkeepStatusOverdue": "{days, plural, =1{Overdue by 1 day} other{Overdue by {days} days}}",
+  "@upkeepStatusOverdue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "upkeepStatusToday": "Due today",
+  "upkeepStatusSoon": "{days, plural, =1{Tomorrow} other{In {days} days}}",
+  "@upkeepStatusSoon": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "upkeepStatusDue": "Due {date}",
+  "@upkeepStatusDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "upkeepStatusDone": "Done",
+  "upkeepNotFound": "This entry no longer exists.",
+  "homeCountUpkeep": "Upkeep within 30 days",
+  "actionAddUpkeep": "Add upkeep",
+  "homeWelcomeUpkeep": "Plan inspections and services, and get a reminder before they are due."
 }

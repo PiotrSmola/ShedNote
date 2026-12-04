@@ -1,5 +1,5 @@
-// Global search over folded `search_text` columns: items (also by the person holding them), loans and
-// switchboards by name and circuits by name or what they power.
+// Global search over folded `search_text` columns: items (also by the person holding them), loans, upkeep
+// schedules, switchboards by name and circuits by name or what they power.
 
 import 'package:drift/drift.dart';
 
@@ -7,6 +7,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/search/fold_for_search.dart';
 import '../../items/domain/item_overview.dart';
 import '../../loans/domain/loan_status.dart';
+import '../../upkeep/domain/upkeep_schedule.dart';
 import '../domain/circuit_hit.dart';
 
 class SearchRepository {
@@ -51,6 +52,15 @@ class SearchRepository {
       ])
       ..limit(resultLimit);
     return select.watch().map((loans) => loans..sort(compareLoansForList));
+  }
+
+  Stream<List<UpkeepTask>> watchUpkeep(String query) {
+    final select = _db.select(_db.upkeepTasks)
+      ..where((t) => t.searchText.like(containsPattern(query), escapeChar: likeEscapeChar))
+      ..limit(resultLimit);
+    return select.watch().map(
+      (tasks) => tasks..sort((a, b) => compareByDue(a.nextDueAt, a.id, b.nextDueAt, b.id)),
+    );
   }
 
   Stream<List<CircuitHit>> watchCircuits(String query) {

@@ -20,6 +20,10 @@ final loanSearchProvider = StreamProvider.autoDispose.family<List<Loan>, String>
   (ref, query) => ref.watch(searchRepositoryProvider).watchLoans(query),
 );
 
+final upkeepSearchProvider = StreamProvider.autoDispose.family<List<UpkeepTask>, String>(
+  (ref, query) => ref.watch(searchRepositoryProvider).watchUpkeep(query),
+);
+
 final circuitSearchProvider = StreamProvider.autoDispose.family<List<CircuitHit>, String>(
   (ref, query) => ref.watch(searchRepositoryProvider).watchCircuits(query),
 );

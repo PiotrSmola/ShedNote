@@ -1,7 +1,7 @@
-// Main screen with the Start, Items, Loans and Circuits tabs, each keeping its own state, plus the shared
-// app bar with search and settings. Navigation adapts to the window: a bottom bar on compact widths, a side
-// rail from 600 dp and a rail with labels from 1200 dp. Content stays clear of display cutouts and the
-// system gesture area on every side.
+// Main screen with the Start, Items, Loans, Upkeep and Circuits tabs, each keeping its own state, plus the
+// shared app bar with search and settings. Navigation adapts to the window: a bottom bar on compact widths, a
+// side rail from 600 dp (scrolling when the window is too short for all tabs) and a rail with labels from
+// 1200 dp. Content stays clear of display cutouts and the system gesture area on every side.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +12,7 @@ import '../features/items/ui/items_tab.dart';
 import '../features/loans/ui/loans_tab.dart';
 import '../features/search/ui/search_screen.dart';
 import '../features/settings/ui/settings_screen.dart';
+import '../features/upkeep/ui/upkeep_tab.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -38,7 +39,8 @@ class _HomeShellState extends State<HomeShell> {
     () => _index = switch (destination) {
       HomeDestination.items => 1,
       HomeDestination.loans => 2,
-      HomeDestination.circuits => 3,
+      HomeDestination.upkeep => 3,
+      HomeDestination.circuits => 4,
     },
   );
 
@@ -49,6 +51,7 @@ class _HomeShellState extends State<HomeShell> {
       _Destination(Icons.today_outlined, Icons.today, l10n.tabHome),
       _Destination(Icons.inventory_2_outlined, Icons.inventory_2, l10n.tabItems),
       _Destination(Icons.swap_horiz_outlined, Icons.swap_horiz, l10n.tabLoans),
+      _Destination(Icons.event_repeat_outlined, Icons.event_repeat, l10n.tabUpkeep),
       _Destination(Icons.electrical_services_outlined, Icons.electrical_services, l10n.tabCircuits),
     ];
     final body = IndexedStack(
@@ -57,6 +60,7 @@ class _HomeShellState extends State<HomeShell> {
         HomeTab(onOpen: _open),
         const ItemsTab(),
         const LoansTab(),
+        const UpkeepTab(),
         const CircuitsTab(),
       ],
     );
@@ -105,19 +109,28 @@ class _HomeShellState extends State<HomeShell> {
               SafeArea(
                 right: false,
                 top: false,
-                child: NavigationRail(
-                  selectedIndex: _index,
-                  extended: extended,
-                  labelType: extended ? NavigationRailLabelType.none : NavigationRailLabelType.all,
-                  onDestinationSelected: (index) => setState(() => _index = index),
-                  destinations: [
-                    for (final d in destinations)
-                      NavigationRailDestination(
-                        icon: Icon(d.icon),
-                        selectedIcon: Icon(d.selectedIcon),
-                        label: Text(d.label),
+                child: LayoutBuilder(
+                  builder: (context, rail) => SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: rail.maxHeight),
+                      child: IntrinsicHeight(
+                        child: NavigationRail(
+                          selectedIndex: _index,
+                          extended: extended,
+                          labelType: extended ? NavigationRailLabelType.none : NavigationRailLabelType.all,
+                          onDestinationSelected: (index) => setState(() => _index = index),
+                          destinations: [
+                            for (final d in destinations)
+                              NavigationRailDestination(
+                                icon: Icon(d.icon),
+                                selectedIcon: Icon(d.selectedIcon),
+                                label: Text(d.label),
+                              ),
+                          ],
+                        ),
                       ),
-                  ],
+                    ),
+                  ),
                 ),
               ),
               const VerticalDivider(width: 1),

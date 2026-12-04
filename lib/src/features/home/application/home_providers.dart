@@ -20,9 +20,19 @@ final randomProvider = Provider<Random>((ref) => Random());
 
 final proTipsProvider = Provider<List<int>>((ref) => pickProTips(ref.watch(randomProvider)));
 
-final homeCountsProvider = StreamProvider<HomeCounts>(
-  (ref) => ref.watch(homeRepositoryProvider).watchCounts(),
-);
+final homeCountsProvider = StreamProvider<HomeCounts>((ref) {
+  final today = ref.watch(todayProvider);
+  return ref
+      .watch(homeRepositoryProvider)
+      .watchCounts(DateTime(today.year, today.month, today.day + upkeepSoonHorizonDays));
+});
+
+final attentionUpkeepProvider = StreamProvider<List<UpkeepTask>>((ref) {
+  final today = ref.watch(todayProvider);
+  return ref
+      .watch(homeRepositoryProvider)
+      .watchUpkeepDueBy(DateTime(today.year, today.month, today.day + attentionHorizonDays));
+});
 
 final attentionLoansProvider = StreamProvider<List<Loan>>((ref) {
   final today = ref.watch(todayProvider);

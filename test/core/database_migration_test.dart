@@ -48,12 +48,20 @@ void main() {
     final db = openV1Database();
     addTearDown(db.close);
 
-    expect(db.schemaVersion, greaterThanOrEqualTo(2));
+    expect(db.schemaVersion, greaterThanOrEqualTo(3));
     final item = await db.select(db.items).getSingle();
     expect((item.name, item.icon), ('Wyrzynarka', null));
     final circuit = await db.select(db.circuits).getSingle();
     expect((circuit.name, circuit.area, circuit.feeds), ('Ogród', '', 'Pompa'));
     expect((await db.select(db.loans).getSingle()).person, 'Marek');
+    expect(await db.select(db.upkeepTasks).get(), isEmpty);
+    final upkeepId = await db
+        .into(db.upkeepTasks)
+        .insert(
+          UpkeepTasksCompanion.insert(name: 'Kominiarz', searchText: 'kominiarz', createdAt: DateTime(2026)),
+        );
+    await db.into(db.upkeepLog).insert(UpkeepLogCompanion.insert(taskId: upkeepId, doneAt: DateTime(2026)));
+    expect((await db.select(db.upkeepTasks).getSingle()).kind, 'other');
 
     final version = await db.customSelect('PRAGMA user_version').getSingle();
     expect(version.read<int>('user_version'), db.schemaVersion);
