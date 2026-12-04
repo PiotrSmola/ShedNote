@@ -1,6 +1,6 @@
-// Start tab: today's date, entry counts, loans and upkeep that need attention, quick actions (add an item,
-// lend, note a borrowed item, add upkeep), recently added items and five pro tips. On wide screens the content
-// is split into two columns.
+// Start tab: today's date, entry counts, a backup reminder, loans and upkeep that need attention, quick
+// actions (add an item, lend, note a borrowed item, add upkeep), recently added items and five pro tips. On
+// wide screens the content is split into two columns.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +11,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/time/dates.dart';
 import '../../../core/time/today.dart';
 import '../../../core/widgets/festive_decorations.dart';
+import '../../backup/ui/backup_actions.dart';
 import '../../items/domain/item_overview.dart';
 import '../../items/ui/item_detail_screen.dart';
 import '../../items/ui/item_form_screen.dart';
@@ -46,6 +47,7 @@ class HomeTab extends ConsumerWidget {
     final overview = <Widget>[
       if (counts != null && counts.isEmpty) _WelcomeCard(onOpen: onOpen),
       if (counts != null && !counts.isEmpty) _CountGrid(counts: counts, onOpen: onOpen),
+      if (counts != null && !counts.isEmpty) const BackupReminderCard(),
       _Section(title: l10n.homeAttention, child: const _AttentionList()),
       _Section(title: l10n.homeQuickActions, child: const _QuickActions()),
     ];

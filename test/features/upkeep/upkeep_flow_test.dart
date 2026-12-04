@@ -63,6 +63,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Upkeep within 30 days'), findsOneWidget);
+    await tester.ensureVisible(find.text('Boiler service'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Boiler service'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(FilledButton, 'Mark as done'), findsOneWidget);

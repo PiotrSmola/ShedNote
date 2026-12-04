@@ -145,12 +145,17 @@ Code is organised by feature: `home`, `items`, `loans`, `upkeep`, `reminders`, `
 
 ## 6. Backup (v1, not later)
 
-- **Export**: ZIP with `shednote.sqlite`, `photos/`, `manifest.json` (app version, schema version, date),
-  shared through the system share sheet.
-- **Import**: pick a ZIP, validate the manifest and schema version, confirm "this replaces current data",
-  replace DB and photos, reopen the database.
+- **Export**: ZIP named `shednote-backup-YYYY-MM-DD.zip` with a consistent copy of the database
+  (`VACUUM INTO`, so writes in progress cannot tear it), the photos under `photos/` and `manifest.json`
+  (app name, format, app version, schema version, date), shared through the system share sheet. The date of
+  the last shared export is remembered for Settings and the Start reminder.
+- **Import**: pick a ZIP (copied into app storage with a 1 GB cap), check every entry and the manifest, show
+  the backup date and confirm "this replaces current data". Then extract into a staging folder, open and
+  migrate the staged database, run an integrity check, replace every table in one transaction (columns
+  matched by name) and swap the photo folder. A rejected or failing import leaves the current data as it was
+  and says why (not a backup, unexpected files, too large, newer version, damaged).
 - Android Auto Backup is disabled explicitly (`allowBackup=false`) so expectations are clear: the export is
-  the backup.
+  the backup. `file_picker` adds no permissions (system document picker).
 
 ## 7. Build order and acceptance criteria
 
@@ -236,8 +241,14 @@ Kept up to date while working, so the remaining work is always written down.
     quiet zone, PNGs on a white background, long table cells capped, up to 500 pages, page numbers via ARB,
     one paper job at a time
   - [ ] PR and merge (after stage 5)
-- [ ] Stage 7 release: backup export/import (safe ZIP incl. upkeep tables, last-backup date for the Start
-  reminder); app icon and a monochrome notification icon;
+- [ ] Stage 7 backup (branch `feat/stage-7-backup`):
+  - [x] export: consistent database copy, photos and manifest in a dated ZIP, shared; last-backup date kept
+  - [x] import: untrusted ZIP checks (zip-slip, links, unknown files, size, manifest, schema), staging,
+    integrity check, one-transaction restore, photo folder swap; clear messages for each problem
+  - [x] Settings: export with the last-backup date, restore with confirmation; Start reminder card
+  - [x] unit and widget tests (round trip incl. photos, rejected archives leave data untouched)
+  - [ ] review, PR and merge (after stage 6)
+- [ ] Stage 7 release: app icon and a monochrome notification icon;
   R8 release build; release workflow on tag `v*` publishing a pre-release APK; README (stack, features,
   screenshots, install); tag `v0.9.0-beta.1`
 - [ ] Release housekeeping: delete merged branches

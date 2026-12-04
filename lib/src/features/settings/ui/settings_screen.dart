@@ -1,13 +1,14 @@
-// Settings: language and theme choice, due-date reminders, a note on where data is stored, app version and
-// open-source licences.
+// Settings: language and theme choice, due-date reminders, where data is stored with backup export and
+// restore, app version and open-source licences.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/providers.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/readable_width.dart';
-import '../application/app_info_providers.dart';
+import '../../backup/ui/backup_actions.dart';
 import '../application/language_controller.dart';
 import '../application/reminders_controller.dart';
 import '../application/theme_controller.dart';
@@ -100,6 +101,8 @@ class SettingsScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Text(l10n.settingsDataNote, style: theme.textTheme.bodyMedium),
             ),
+            const SizedBox(height: AppSpacing.sm),
+            const BackupSection(),
             const SizedBox(height: AppSpacing.md),
             const Divider(),
             header(l10n.settingsAbout),

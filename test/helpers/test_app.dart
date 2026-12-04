@@ -1,5 +1,5 @@
-// Test helpers: an in-memory database, a temporary storage root, fakes for the photo picker, notifications
-// and paper output, and a ready-made widget harness wired with the same providers and localisations as the
+// Test helpers: an in-memory database, a temporary storage root, fakes for the photo picker, notifications,
+// paper output, file sharing and document picking, and a ready-made widget harness wired with the same providers and localisations as the
 // real app.
 
 import 'dart:io';
@@ -14,6 +14,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shednote/src/app/app.dart';
 import 'package:shednote/src/app/feature_overrides.dart';
 import 'package:shednote/src/core/database/app_database.dart';
+import 'package:shednote/src/core/files/document_picker.dart';
+import 'package:shednote/src/core/files/file_sharer.dart';
 import 'package:shednote/src/core/notifications/reminder_scheduler.dart';
 import 'package:shednote/src/core/paper/paper_output.dart';
 import 'package:shednote/src/core/photos/photo_cropper.dart';
@@ -117,6 +119,35 @@ class FakeTextSharer implements TextSharer {
   Future<void> share(String text) async => shared.add(text);
 }
 
+class FakeFileSharer implements FileSharer {
+  FakeFileSharer(this.keepDirectory);
+
+  final Directory keepDirectory;
+  final List<File> shared = [];
+  bool accept = true;
+
+  @override
+  Future<bool> shareFile(String path, {required String name, required String mimeType}) async {
+    if (!accept) return false;
+    shared.add(await File(path).copy('${keepDirectory.path}/${shared.length}-$name'));
+    return true;
+  }
+}
+
+class FakeDocumentPicker implements DocumentPicker {
+  File? next;
+  bool tooLarge = false;
+
+  @override
+  Future<bool> pickInto(File destination, {required List<String> extensions, required int maxBytes}) async {
+    final source = next;
+    if (source == null) return false;
+    if (tooLarge || await source.length() > maxBytes) throw const DocumentTooLargeException();
+    await source.copy(destination.path);
+    return true;
+  }
+}
+
 class TestHarness {
   TestHarness({required this.database, required this.storage, required this.preferences});
 
@@ -128,6 +159,8 @@ class TestHarness {
   final FakeTextSharer sharer = FakeTextSharer();
   final FakeReminderScheduler reminders = FakeReminderScheduler();
   final FakePaperOutput paper = FakePaperOutput();
+  late final FakeFileSharer files = FakeFileSharer(createTestStorage().rootDirectory);
+  final FakeDocumentPicker documents = FakeDocumentPicker();
   DateTime now = DateTime(2026, 5, 10, 12);
 
   static Future<TestHarness> create({Map<String, Object> preferences = const {}}) async {
@@ -151,6 +184,9 @@ class TestHarness {
     paperOutputProvider.overrideWithValue(paper),
     clockProvider.overrideWithValue(() => now),
     textSharerProvider.overrideWithValue(sharer),
+    fileSharerProvider.overrideWithValue(files),
+    documentPickerProvider.overrideWithValue(documents),
+    appVersionProvider.overrideWith((ref) async => '0.1.0'),
     ...featureOverrides,
   ];
 
