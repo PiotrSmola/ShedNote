@@ -1,5 +1,6 @@
-// Unit tests for the list-detail split: a comfortable list width without a hinge, the hinge position when
-// a vertical hinge or fold crosses the layout, and ignoring hinges that leave no room for a pane.
+// Unit tests for the list-detail split: when a layout splits (wide windows, or narrower ones with a vertical
+// hinge), a comfortable list width without a hinge, the hinge position when a vertical hinge or fold crosses
+// the layout, and ignoring hinges that leave no room for a pane.
 
 import 'dart:ui';
 
@@ -18,6 +19,20 @@ void main() {
   test('only wide layouts split', () {
     expect(PaneSplit.fits(719), isFalse);
     expect(PaneSplit.fits(720), isTrue);
+  });
+
+  test('a vertical hinge lets a narrower window split, but not a horizontal one or a cutout', () {
+    final fold = _feature(const Rect.fromLTWH(400, 0, 0, 670), type: DisplayFeatureType.fold);
+    expect(PaneSplit.fits(714, features: [fold]), isTrue);
+    expect(PaneSplit.fits(559, features: [fold]), isFalse);
+    expect(PaneSplit.fits(714, features: [_feature(const Rect.fromLTWH(0, 330, 800, 0))]), isFalse);
+    expect(
+      PaneSplit.fits(
+        714,
+        features: [_feature(const Rect.fromLTWH(380, 0, 40, 40), type: DisplayFeatureType.cutout)],
+      ),
+      isFalse,
+    );
   });
 
   test('without a hinge the list takes 40% within limits', () {

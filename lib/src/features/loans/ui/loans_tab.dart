@@ -36,8 +36,12 @@ class _LoansTabState extends ConsumerState<LoansTab> {
     final addLabel = _direction == LoanDirection.lentOut ? l10n.actionLend : l10n.actionAddBorrowed;
 
     return LayoutBuilder(
-      builder: (context, constraints) =>
-          _build(context, loans, addLabel, PaneSplit.fits(constraints.maxWidth)),
+      builder: (context, constraints) => _build(
+        context,
+        loans,
+        addLabel,
+        PaneSplit.fits(constraints.maxWidth, features: MediaQuery.displayFeaturesOf(context)),
+      ),
     );
   }
 

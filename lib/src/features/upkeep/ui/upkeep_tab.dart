@@ -38,7 +38,8 @@ class _UpkeepTabState extends ConsumerState<UpkeepTab> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final split = hasTasks && PaneSplit.fits(constraints.maxWidth);
+        final split =
+            hasTasks && PaneSplit.fits(constraints.maxWidth, features: MediaQuery.displayFeaturesOf(context));
         void open(int id) {
           if (split) {
             setState(() => _selectedId = id);

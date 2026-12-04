@@ -36,7 +36,8 @@ class _ItemsTabState extends ConsumerState<ItemsTab> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final split = hasItems && PaneSplit.fits(constraints.maxWidth);
+        final split =
+            hasItems && PaneSplit.fits(constraints.maxWidth, features: MediaQuery.displayFeaturesOf(context));
         void open(int id) {
           if (split) {
             setState(() => _selectedId = id);
